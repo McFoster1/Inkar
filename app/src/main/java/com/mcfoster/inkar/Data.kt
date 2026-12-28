@@ -143,6 +143,7 @@ class Repo private constructor(context: Context) {
     private var rev by mutableIntStateOf(0)
 
     init {
+        snapshotOnce()
         root = load()
         fix()
         persist()
@@ -154,6 +155,15 @@ class Repo private constructor(context: Context) {
 
         fun get(context: Context): Repo =
             inst ?: synchronized(this) { inst ?: Repo(context.applicationContext).also { inst = it } }
+    }
+
+    /** Keeps one untouched copy of the data as it was before Inkar 2.0 first ran. Never overwritten. */
+    private fun snapshotOnce() {
+        try {
+            val snap = File(file.parentFile, "inkar-state.pre-2.0.json")
+            if (file.exists() && !snap.exists()) file.copyTo(snap)
+        } catch (_: Exception) {
+        }
     }
 
     @Suppress("UNUSED_EXPRESSION")
@@ -832,6 +842,73 @@ class Repo private constructor(context: Context) {
 
     fun setTheme(t: String) {
         root.put("theme", t)
+        commit()
+    }
+
+    private fun themeFor(p: String): String {
+        if (p == "system") return "system"
+        return if (PALS.firstOrNull { it.key == p }?.light == true) "light" else "dark"
+    }
+
+    /** The chosen palette. Falls back to the old `theme` value for older backups, or if the two disagree. */
+    fun palette(): String {
+        track()
+        val t = theme()
+        val p = root.optString("palette", "")
+        val valid = p == "system" || PALS.any { it.key == p }
+        if (valid && themeFor(p) == t) return p
+        return when (t) {
+            "light" -> "paper"
+            "system" -> "system"
+            else -> "obsidian"
+        }
+    }
+
+    /** Saves the palette and mirrors it into the old `theme` key so the HTML app still reads a valid value. */
+    fun setPalette(p: String) {
+        val key = if (p == "system" || PALS.any { it.key == p }) p else "obsidian"
+        root.put("palette", key)
+        root.put("theme", themeFor(key))
+        commit()
+    }
+
+    // ---------- writing sessions (time spent in the editor) ----------
+
+    private var sessionStart = 0L
+    private var lastSessionEnd = 0L
+    private var inEditor = false
+
+    fun editorOpened() {
+        inEditor = true
+        if (sessionStart == 0L) sessionStart = System.currentTimeMillis()
+    }
+
+    fun editorClosed() {
+        inEditor = false
+        closeSession()
+    }
+
+    fun appPaused() {
+        closeSession()
+    }
+
+    fun appResumed() {
+        if (inEditor && sessionStart == 0L) sessionStart = System.currentTimeMillis()
+    }
+
+    private fun closeSession() {
+        val start = sessionStart
+        if (start == 0L) return
+        sessionStart = 0L
+        val now = System.currentTimeMillis()
+        val sec = ((now - start) / 1000L).toInt().coerceAtMost(2 * 3600)
+        if (sec < 5) return
+        val all = root.optJSONObject("sessions") ?: JSONObject().also { root.put("sessions", it) }
+        val day = LocalDate.now().toString()
+        val d = all.optJSONObject(day) ?: JSONObject().also { all.put(day, it) }
+        d.put("sec", d.optInt("sec", 0) + sec)
+        if (start - lastSessionEnd > 300_000L) d.put("n", d.optInt("n", 0) + 1)
+        lastSessionEnd = now
         commit()
     }
 

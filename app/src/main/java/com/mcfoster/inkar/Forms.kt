@@ -106,7 +106,7 @@ fun AppTopBar(repo: Repo, showNav: Boolean, selected: Int, onSelect: (Int) -> Un
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 SquareIconBtn(R.drawable.ic_search) { onSearch() }
-                Btn("◐ Theme", { repo.setTheme(if (Theme.isLight) "dark" else "light") }, small = true)
+                Btn("◐ Theme", { repo.setPalette(nextPalette(repo.palette())) }, small = true)
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(InkBorder))

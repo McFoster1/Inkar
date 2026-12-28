@@ -826,9 +826,11 @@ private fun EditorBody(
     }
     DisposableEffect(Unit) {
         EditorHooks.flush = { commitNow.value() }
+        repo.editorOpened()
         onDispose {
             commitNow.value()
             EditorHooks.flush = null
+            repo.editorClosed()
         }
     }
     LaunchedEffect(sid, cid) {

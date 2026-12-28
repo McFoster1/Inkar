@@ -79,15 +79,18 @@ class MainActivity : ComponentActivity() {
         val splashOnStart = savedInstanceState == null
         if (splashOnStart && repo.updateCheckOn()) Updater.check(applicationContext)
         Theme.mode = repo.theme()
+        Theme.palette = repo.palette()
         Theme.amoled = repo.amoled()
         Theme.sysDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         applyBars(Theme.isLight)
         setContent {
             val saved = repo.theme()
+            val savedPalette = repo.palette()
             val amoledOn = repo.amoled()
             val sysDark = isSystemInDarkTheme()
             SideEffect {
                 Theme.mode = saved
+                Theme.palette = savedPalette
                 Theme.amoled = amoledOn
                 Theme.sysDark = sysDark
             }
@@ -115,7 +118,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         EditorHooks.flush?.invoke()
+        Repo.get(applicationContext).appPaused()
         super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        Repo.get(applicationContext).appResumed()
     }
 
     private fun applyBars(light: Boolean) {

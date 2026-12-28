@@ -79,7 +79,7 @@ fun rememberBackupExporter(repo: Repo): () -> Unit {
 
 // ---------- Menu ----------
 
-private val THEME_OPTS = listOf("Dark", "Light", "System")
+private val THEME_OPTS = listOf("System") + PALS.map { it.label }
 private val BK_OPTS = listOf(0 to "Off", 7 to "Every week", 14 to "Every 2 weeks", 30 to "Every month")
 
 @Composable
@@ -91,7 +91,6 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
     var pendingCount by remember { mutableStateOf(0) }
     var confirmClear by remember { mutableStateOf(false) }
     val lastExport = repo.lastExport()
-    val theme = repo.theme()
     val bkEvery = repo.bkEvery()
     val exportBackup = rememberBackupExporter(repo)
 
@@ -132,7 +131,7 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
             Txt("Profile", 18f, InkText, FontWeight.Bold)
             HField(name, { name = it }, label = "Your name", maxLen = 60)
             HField(goal, { goal = it.filter { ch -> ch.isDigit() }.take(6) }, label = "Daily word goal", keyboardType = KeyboardType.Number)
-            HSelect("Theme", theme.replaceFirstChar { it.uppercase() }, THEME_OPTS, { repo.setTheme(it.lowercase()) })
+            HSelect("Theme", paletteLabel(repo.palette()), THEME_OPTS, { repo.setPalette(paletteKey(it)) })
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 VecIcon(R.drawable.ic_contrast, InkBlue, 24.dp)

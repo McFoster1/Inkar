@@ -71,28 +71,67 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 
-/** Theme choice: "dark", "light" or "system". Colours below follow it, so every screen restyles at once. */
-object Theme {
-    var mode by mutableStateOf("dark")
-    var sysDark by mutableStateOf(true)
-    var amoled by mutableStateOf(false)
-    val isLight: Boolean get() = mode == "light" || (mode == "system" && !sysDark)
+/** One colour palette. Dark ones use white text, light ones use [ink] as the text colour. */
+class Pal(
+    val key: String,
+    val label: String,
+    val light: Boolean,
+    val bg: Color,
+    val card: Color,
+    val el: Color,
+    val ink: Color,
+    val accent: Color,
+)
+
+val PALS = listOf(
+    Pal("obsidian", "Obsidian Blue", false, Color(0xFF0A0E17), Color(0xFF111723), Color(0xFF192131), Color(0xFFFFFFFF), Color(0xFF2563EB)),
+    Pal("violet", "Midnight Violet", false, Color(0xFF0D0B18), Color(0xFF151229), Color(0xFF1E1A38), Color(0xFFFFFFFF), Color(0xFF7C5CFA)),
+    Pal("graphite", "Graphite", false, Color(0xFF141619), Color(0xFF1C1F24), Color(0xFF262A31), Color(0xFFFFFFFF), Color(0xFF3B6BD0)),
+    Pal("paper", "Paper", true, Color(0xFFF4F3EF), Color(0xFFFFFFFF), Color(0xFFEAE9E4), Color(0xFF14171C), Color(0xFF2B57A8)),
+    Pal("sepia", "Sepia", true, Color(0xFFE9DFC9), Color(0xFFF4EBD9), Color(0xFFDED0B4), Color(0xFF2E2418), Color(0xFF7A5A36)),
+)
+
+/** "system" follows the phone: Obsidian Blue when it is dark, Paper when it is light. */
+fun palFor(key: String, sysDark: Boolean): Pal {
+    val k = if (key == "system") (if (sysDark) "obsidian" else "paper") else key
+    return PALS.firstOrNull { it.key == k } ?: PALS[0]
 }
 
-val InkBlue = Color(0xFF2563EB)
+fun paletteLabel(key: String): String =
+    if (key == "system") "System" else (PALS.firstOrNull { it.key == key }?.label ?: PALS[0].label)
+
+fun paletteKey(label: String): String =
+    if (label == "System") "system" else (PALS.firstOrNull { it.label == label }?.key ?: "obsidian")
+
+fun nextPalette(cur: String): String {
+    val i = PALS.indexOfFirst { it.key == cur }
+    return PALS[(i + 1) % PALS.size].key
+}
+
+/** Palette choice ("system" or a [PALS] key). Colours below follow it, so every screen restyles at once. */
+object Theme {
+    var mode by mutableStateOf("dark")
+    var palette by mutableStateOf("obsidian")
+    var sysDark by mutableStateOf(true)
+    var amoled by mutableStateOf(false)
+    val pal: Pal get() = palFor(palette, sysDark)
+    val isLight: Boolean get() = pal.light
+}
+
+val InkBlue: Color get() = Theme.pal.accent
 val InkOk = Color(0xFF22C55E)
 val InkBad = Color(0xFFEF4444)
-val InkBg: Color get() = if (Theme.isLight) Color(0xFFF5F6F8) else if (Theme.amoled) Color(0xFF000000) else Color(0xFF0B0D10)
-val InkCard: Color get() = if (Theme.isLight) Color(0xFFFFFFFF) else if (Theme.amoled) Color(0xFF0D0F12) else Color(0xFF13161B)
+val InkBg: Color get() = if (!Theme.isLight && Theme.amoled) Color(0xFF000000) else Theme.pal.bg
+val InkCard: Color get() = if (!Theme.isLight && Theme.amoled) Color(0xFF0D0F12) else Theme.pal.card
 val InkNav: Color get() = InkCard
-val InkEl: Color get() = if (Theme.isLight) Color(0xFFECEEF2) else if (Theme.amoled) Color(0xFF16191E) else Color(0xFF1A1E25)
-val InkBorder: Color get() = if (Theme.isLight) Color(0x17000000) else Color(0x14FFFFFF)
-val InkText: Color get() = if (Theme.isLight) Color(0xF20A0C10) else Color(0xF2FFFFFF)
-val InkMuted: Color get() = if (Theme.isLight) Color(0xA60A0C10) else Color(0xA6FFFFFF)
-val InkDim: Color get() = if (Theme.isLight) Color(0x6B0A0C10) else Color(0x61FFFFFF)
-val InkGlow: Color get() = if (Theme.isLight) Color(0x142563EB) else Color(0x2E2563EB)
-val InkGlow2: Color get() = if (Theme.isLight) Color(0x4D2563EB) else Color(0x733B82F6)
-val InkPop: Color get() = if (Theme.isLight) Color(0xEBFFFFFF) else Color(0xE61A1E25)
+val InkEl: Color get() = if (!Theme.isLight && Theme.amoled) Color(0xFF16191E) else Theme.pal.el
+val InkBorder: Color get() = Theme.pal.ink.copy(alpha = if (Theme.isLight) 0.09f else 0.08f)
+val InkText: Color get() = Theme.pal.ink.copy(alpha = 0.95f)
+val InkMuted: Color get() = Theme.pal.ink.copy(alpha = 0.65f)
+val InkDim: Color get() = Theme.pal.ink.copy(alpha = if (Theme.isLight) 0.42f else 0.38f)
+val InkGlow: Color get() = Theme.pal.accent.copy(alpha = if (Theme.isLight) 0.08f else 0.18f)
+val InkGlow2: Color get() = Theme.pal.accent.copy(alpha = if (Theme.isLight) 0.30f else 0.45f)
+val InkPop: Color get() = if (Theme.isLight) Theme.pal.card.copy(alpha = 0.92f) else Theme.pal.el.copy(alpha = 0.90f)
 
 fun inkColorScheme() = if (Theme.isLight) {
     lightColorScheme(primary = InkBlue, background = InkBg, surface = InkBg, onBackground = InkText, onSurface = InkText)
