@@ -57,16 +57,16 @@ fun SearchScreen(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Txt("Search", 26f, InkText, FontWeight.SemiBold, spacing = -0.26f)
-        HField(query, onQuery, modifier = Modifier.focusRequester(focus), placeholder = "Search chapters, notes and stories", maxLen = 200)
+        HField(query, onQuery, modifier = Modifier.focusRequester(focus), placeholder = "Search chapters, notes and projects", maxLen = 200)
 
         val q = applied.trim()
         if (q.length < 2) {
-            Txt("Type at least 2 letters to search your chapters, notes and stories.", 15f, InkMuted)
+            Txt("Type at least 2 letters to search your chapters, notes and projects.", 15f, InkMuted)
         } else if (results.isEmpty) {
             Txt("Nothing found for “$q”.", 15f, InkMuted)
         } else {
             if (results.stories.isNotEmpty()) {
-                ResultCard("Stories", results.stories.size) {
+                ResultCard("Projects", results.stories.size) {
                     for ((i, s) in results.stories.take(40).withIndex()) {
                         if (i > 0) Divider()
                         ResultRow(

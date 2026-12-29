@@ -83,12 +83,12 @@ fun StoriesPage(
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp)) {
             item {
                 Column {
-                    Txt("My Stories", 26f, InkText, FontWeight.SemiBold, spacing = -0.26f)
-                    Txt("Stories are stored locally on this device. Export a backup in Settings.", 15f, InkMuted, modifier = Modifier.padding(top = 4.dp))
+                    Txt("Projects", 26f, InkText, FontWeight.SemiBold, spacing = -0.26f)
+                    Txt("Projects are stored locally on this device. Export a backup in Settings.", 15f, InkMuted, modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(16.dp))
-                    Btn("+ New Story", { dlg = ListDlg.New }, primary = true)
+                    Btn("+ New Project", { dlg = ListDlg.New }, primary = true)
                     Spacer(Modifier.height(24.dp))
-                    HField(query, onQuery, placeholder = "Search stories", maxLen = 200)
+                    HField(query, onQuery, placeholder = "Search projects", maxLen = 200)
                     Spacer(Modifier.height(12.dp))
                     HSeg(listOf("All") + STATUSES, filter, onFilter, Modifier.horizontalScroll(rememberScrollState()))
                     Spacer(Modifier.height(16.dp))
@@ -98,10 +98,10 @@ fun StoriesPage(
                 item {
                     HCard {
                         Column(Modifier.fillMaxWidth().padding(vertical = 38.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Txt(if (all.isNotEmpty()) "No matching stories" else "No stories yet", 22f, InkText, FontWeight.SemiBold, align = TextAlign.Center)
+                            Txt(if (all.isNotEmpty()) "No matching projects" else "No projects yet", 22f, InkText, FontWeight.SemiBold, align = TextAlign.Center)
                             if (all.isEmpty()) {
                                 Spacer(Modifier.height(16.dp))
-                                Btn("+ Create First Story", { dlg = ListDlg.New }, primary = true)
+                                Btn("+ Create First Project", { dlg = ListDlg.New }, primary = true)
                             }
                         }
                     }
@@ -134,14 +134,14 @@ fun StoriesPage(
                 dlg = null
             } else {
                 ConfirmModal(
-                    "Delete this story?",
+                    "Delete this project?",
                     deleteStoryMessage(s),
-                    "Delete story",
+                    "Delete project",
                     onDismiss = { dlg = null },
                     onConfirm = {
                         dlg = null
                         repo.deleteStory(s.id)
-                        toast(ctx, "Story deleted")
+                        toast(ctx, "Project deleted")
                     },
                 )
             }
@@ -171,7 +171,7 @@ private fun StoryCard(s: StoryV, onOpen: () -> Unit, onEdit: () -> Unit, onDelet
                 Txt(metaLine("${fmt(s.words)} words", "${s.chapters.size} ${chapterWord(s.chapters.size)}", ago(s.updatedAt)), 13f, InkMuted)
                 Spacer(Modifier.height(2.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Btn(if (s.chapters.isNotEmpty()) "Continue" else "Open Story", onOpen, small = true)
+                    Btn(if (s.chapters.isNotEmpty()) "Continue" else "Open Project", onOpen, small = true)
                     IconSq(R.drawable.ic_pen, onEdit)
                     IconSq(R.drawable.ic_trash, onDelete, bad = true)
                 }
@@ -207,7 +207,7 @@ fun StoryFormDialog(repo: Repo, existing: StoryV?, onDismiss: () -> Unit, onSave
     }
 
     HDialog(onDismiss) {
-        Txt(if (existing == null) "New story" else "Edit story", 22f, InkText, FontWeight.SemiBold)
+        Txt(if (existing == null) "New project" else "Edit project", 22f, InkText, FontWeight.SemiBold)
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             CoverImage(cover, "?", "#818CF8", 96.dp, 128.dp)
@@ -232,7 +232,7 @@ fun StoryFormDialog(repo: Repo, existing: StoryV?, onDismiss: () -> Unit, onSave
                     missing = true
                 } else if (existing != null) {
                     repo.updateStory(existing.id, t, desc.trim(), genre, status, cover)
-                    toast(ctx, "Story updated")
+                    toast(ctx, "Project updated")
                     onSaved(existing.id)
                 } else {
                     onSaved(repo.createStory(t, desc.trim(), genre, status, cover))
@@ -309,7 +309,7 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
             Row(Modifier.clickable(onClick = onBack).padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 VecIcon(R.drawable.ic_back, InkMuted, 16.dp)
                 Spacer(Modifier.width(6.dp))
-                Txt("Back to stories", 14f, InkMuted)
+                Txt("Back to projects", 14f, InkMuted)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 Box(Modifier.clip(RoundedCornerShape(8.dp)).clickable(enabled = s.cover != null) { viewCover = true }) {
@@ -324,8 +324,8 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
                     if (s.description.isNotBlank()) Txt(s.description, 15f, InkMuted)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Btn("+ New Chapter", { dlg = SDlg.NewCh }, primary = true)
-                        Btn("Edit story", { dlg = SDlg.EditStory }, small = true, icon = R.drawable.ic_pen)
-                        Btn("Export story", {
+                        Btn("Edit project", { dlg = SDlg.EditStory }, small = true, icon = R.drawable.ic_pen)
+                        Btn("Export project", {
                             val body = repo.storyExportBody(s.id)
                             if (body == null) toast(ctx, "No chapters to export yet") else export(s.title, s.title, body)
                         }, small = true, icon = R.drawable.ic_dl)
@@ -464,7 +464,7 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
                                         Spacer(Modifier.height(4.dp))
                                         val pct = Math.round(c.words.toDouble() / maxOf(s.words, 1) * 100).toInt()
                                         Txt(
-                                            (if (typed > 0) fmt(typed) + " typed · " else "") + "${fmt(repo.chWeek(c.id))} this week · $pct% of story",
+                                            (if (typed > 0) fmt(typed) + " typed · " else "") + "${fmt(repo.chWeek(c.id))} this week · $pct% of project",
                                             12f, InkDim, lh = 1.4f,
                                         )
                                     }
@@ -513,10 +513,10 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
     when (val d = dlg) {
         null -> {}
         SDlg.EditStory -> StoryFormDialog(repo, s, onDismiss = { dlg = null }, onSaved = { dlg = null })
-        SDlg.DelStory -> ConfirmModal("Delete this story?", deleteStoryMessage(s), "Delete story", { dlg = null }) {
+        SDlg.DelStory -> ConfirmModal("Delete this project?", deleteStoryMessage(s), "Delete project", { dlg = null }) {
             dlg = null
             repo.deleteStory(s.id)
-            toast(ctx, "Story deleted")
+            toast(ctx, "Project deleted")
             onBack()
         }
         SDlg.NewCh -> NameDialog("New chapter", "Chapter title", "Chapter ${s.chapters.size + 1}", "Create", { dlg = null }) { t ->

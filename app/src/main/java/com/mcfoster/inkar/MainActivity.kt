@@ -187,7 +187,7 @@ private fun InkarApp(repo: Repo) {
                 return
             }
             val l = repo.lastChapter()
-            if (l != null) openEditor(l.first, l.second) else toast(ctx, "Create a story and chapter to start writing")
+            if (l != null) openEditor(l.first, l.second) else toast(ctx, "Create a project and chapter to start writing")
             return
         }
         if (i == 1) openStory = null
@@ -291,7 +291,7 @@ private fun InkarApp(repo: Repo) {
                                 if (l != null) {
                                     openEditor(l.first, l.second)
                                 } else {
-                                    toast(ctx, "Create a story and chapter to start writing")
+                                    toast(ctx, "Create a project and chapter to start writing")
                                     tab = 1
                                 }
                             }

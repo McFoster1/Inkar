@@ -131,6 +131,17 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
             Txt("Profile", 18f, InkText, FontWeight.Bold)
             HField(name, { name = it }, label = "Your name", maxLen = 60)
             HField(goal, { goal = it.filter { ch -> ch.isDigit() }.take(6) }, label = "Daily word goal", keyboardType = KeyboardType.Number)
+            Spacer(Modifier.height(16.dp))
+            Btn("Save", {
+                repo.setProfile(name, goal.toIntOrNull() ?: repo.goal())
+                name = repo.name()
+                goal = repo.goal().toString()
+                toast(ctx, "Saved")
+            }, Modifier.fillMaxWidth(), primary = true)
+        }
+
+        HCard {
+            Txt("Appearance", 18f, InkText, FontWeight.Bold)
             HSelect("Theme", paletteLabel(repo.palette()), THEME_OPTS, { repo.setPalette(paletteKey(it)) })
             Spacer(Modifier.height(14.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -153,13 +164,6 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
                     ),
                 )
             }
-            Spacer(Modifier.height(16.dp))
-            Btn("Save", {
-                repo.setProfile(name, goal.toIntOrNull() ?: repo.goal())
-                name = repo.name()
-                goal = repo.goal().toString()
-                toast(ctx, "Saved")
-            }, Modifier.fillMaxWidth(), primary = true)
         }
 
         HCard {
@@ -188,7 +192,7 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
         HCard {
             Txt("Clear local data", 18f, InkText, FontWeight.Bold)
             Txt(
-                "Permanently deletes all stories, chapters and activity from this device.",
+                "Permanently deletes all projects, chapters and activity from this device.",
                 15f, InkMuted, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
             )
             Btn("Clear local data…", { confirmClear = true }, bad = true)
@@ -198,7 +202,7 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
     if (confirmClear) {
         ConfirmModal(
             "Clear all local data?",
-            "All stories, chapters and activity will be deleted. Export a backup first if you might need them.",
+            "All projects, chapters and activity will be deleted. Export a backup first if you might need them.",
             "Delete everything",
             { confirmClear = false },
         ) {
@@ -215,7 +219,7 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
     if (text != null) {
         ConfirmModal(
             "Replace current data?",
-            "This backup has $pendingCount ${if (pendingCount == 1) "story" else "stories"}. Everything currently in this app will be replaced.",
+            "This backup has $pendingCount ${if (pendingCount == 1) "project" else "projects"}. Everything currently in this app will be replaced.",
             "Replace",
             onDismiss = { pendingImport = null },
             onConfirm = {

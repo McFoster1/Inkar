@@ -291,9 +291,9 @@ private fun WeekdayCard(wd: WeekdayStats) {
 @Composable
 private fun StoryStatsCard(repo: Repo, stories: List<StoryV>, totalWords: Int) {
     HCard {
-        Txt("Story statistics", 15f, InkText, FontWeight.SemiBold)
+        Txt("Project statistics", 15f, InkText, FontWeight.SemiBold)
         if (stories.isEmpty()) {
-            Txt("No stories yet.", 15f, InkMuted, modifier = Modifier.padding(top = 8.dp))
+            Txt("No projects yet.", 15f, InkMuted, modifier = Modifier.padding(top = 8.dp))
         }
         for ((i, s) in stories.withIndex()) {
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(InkBorder))

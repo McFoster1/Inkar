@@ -40,6 +40,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -805,6 +808,7 @@ private fun EditorBody(
     var status by remember { mutableStateOf("Saved locally") }
     var saved by remember { mutableStateOf(true) }
     var showFp by remember { mutableStateOf(false) }
+    var focus by rememberSaveable { mutableStateOf(false) }
     var pendingExport by remember { mutableStateOf<Triple<String, String, String>?>(null) }
 
     val commit: () -> Unit = {
@@ -859,10 +863,18 @@ private fun EditorBody(
     val hintColor = InkDim.toArgb()
     val accent = InkBlue.toArgb()
 
+    BackHandler(enabled = focus) { focus = false }
+
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
     Column(
-        Modifier.fillMaxSize().padding(horizontal = 16.dp),
+        Modifier.widthIn(max = 760.dp).fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        if (focus) {
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
+                Txt("Exit focus", 13f, InkDim, modifier = Modifier.clickable { focus = false }.padding(horizontal = 8.dp, vertical = 10.dp), lh = 1.3f)
+            }
+        } else {
         // header: back, status, view, export
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -873,7 +885,7 @@ private fun EditorBody(
                 Row(Modifier.weight(1f, fill = false).clickable(onClick = onBack), verticalAlignment = Alignment.CenterVertically) {
                     VecIcon(R.drawable.ic_back, InkMuted, 16.dp)
                     Spacer(Modifier.width(6.dp))
-                    Txt("Back to story", 14f, InkMuted, lh = 1.3f)
+                    Txt("Back to project", 14f, InkMuted, lh = 1.3f)
                 }
             }
             Txt(status, 13f, if (saved) InkMuted else InkDim, modifier = Modifier.weight(1f, fill = false).padding(horizontal = 8.dp), lh = 1.3f)
@@ -943,6 +955,8 @@ private fun EditorBody(
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(InkBorder))
 
+        }
+
         // editor: takes all remaining space and scrolls on its own
         AndroidView(
             factory = { c ->
@@ -979,7 +993,18 @@ private fun EditorBody(
         ) {
             Txt("${fmt(counts.first)} words", 13f, InkMuted, lh = 1.3f)
             Txt("${fmt(counts.second)} characters", 13f, InkMuted, lh = 1.3f)
+            if (!viewing && !focus) {
+                Txt(
+                    "Focus", 13f, InkBlue, FontWeight.SemiBold,
+                    modifier = Modifier.clickable {
+                        showFp = false
+                        focus = true
+                    }.padding(horizontal = 6.dp, vertical = 10.dp),
+                    lh = 1.3f,
+                )
+            }
         }
+    }
     }
 }
 

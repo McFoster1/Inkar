@@ -25,6 +25,26 @@ val LEVELS = listOf(
     "Story Architect" to 800000, "Veteran Author" to 950000, "Master Wordsmith" to 1100000,
 )
 
+/** One card on the Home dashboard: which card, and whether it is shown. The list order is the display order. */
+class DashItem(val id: String, val on: Boolean)
+
+val DASH_DEFAULT = listOf("total", "stats", "time", "chart", "goal", "recent")
+
+val DASH_NAMES = mapOf(
+    "total" to "Total words",
+    "stats" to "Today and streak",
+    "time" to "Writing time",
+    "chart" to "Writing activity",
+    "goal" to "Daily goal",
+    "recent" to "Recent projects",
+)
+
+/** "1h 5m", "42m" or "0m". */
+fun durationLabel(sec: Int): String {
+    val m = sec / 60
+    return if (m >= 60) "${m / 60}h ${m % 60}m" else "${m}m"
+}
+
 /** Read-only snapshots used by the UI (data classes, so Compose can compare them). */
 data class ChapterV(val id: String, val title: String, val words: Int, val updatedAt: Long)
 
@@ -584,7 +604,7 @@ class Repo private constructor(context: Context) {
         if (id == "_old") return "Earlier writing" to "#94A3B8"
         val s = storyJson(id)
         if (s != null) return s.optString("title", "") to s.optString("color", "#818CF8")
-        return "Deleted story" to "#94A3B8"
+        return "Deleted project" to "#94A3B8"
     }
 
     // ---------- notes, statistics and export ----------
@@ -909,6 +929,49 @@ class Repo private constructor(context: Context) {
         d.put("sec", d.optInt("sec", 0) + sec)
         if (start - lastSessionEnd > 300_000L) d.put("n", d.optInt("n", 0) + 1)
         lastSessionEnd = now
+        commit()
+    }
+
+    /** Seconds spent in the editor over the last [days] days (today included). */
+    fun sessionSeconds(days: Int): Int {
+        track()
+        val all = root.optJSONObject("sessions") ?: return 0
+        var t = 0
+        for (i in 0 until days) {
+            val d = LocalDate.now().minusDays(i.toLong()).toString()
+            t += all.optJSONObject(d)?.optInt("sec", 0) ?: 0
+        }
+        return t
+    }
+
+    /** True once any editor time has been recorded. */
+    fun hasSessions(): Boolean {
+        track()
+        return (root.optJSONObject("sessions")?.length() ?: 0) > 0
+    }
+
+    // ---------- Home dashboard layout ----------
+
+    /** Saved card order and visibility. Unknown ids are dropped and new cards are added at the end. */
+    fun dashboard(): List<DashItem> {
+        track()
+        val arr = root.optJSONArray("dash")
+        val out = mutableListOf<DashItem>()
+        if (arr != null) {
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val id = o.optString("id")
+                if (id in DASH_DEFAULT && out.none { it.id == id }) out.add(DashItem(id, o.optBoolean("on", true)))
+            }
+        }
+        for (id in DASH_DEFAULT) if (out.none { it.id == id }) out.add(DashItem(id, true))
+        return out
+    }
+
+    fun setDashboard(items: List<DashItem>) {
+        val arr = JSONArray()
+        for (d in items) arr.put(JSONObject().put("id", d.id).put("on", d.on))
+        root.put("dash", arr)
         commit()
     }
 

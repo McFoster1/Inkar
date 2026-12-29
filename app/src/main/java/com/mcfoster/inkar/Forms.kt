@@ -59,11 +59,11 @@ import androidx.compose.ui.window.DialogProperties
 class NavDef(val short: String, val long: String, @DrawableRes val outline: Int, @DrawableRes val solid: Int)
 
 val NAV_DEFS = listOf(
-    NavDef("Home", "Overview", R.drawable.ic_home_outline, R.drawable.ic_home_solid),
-    NavDef("Stories", "My Stories", R.drawable.ic_stories_outline, R.drawable.ic_stories_solid),
-    NavDef("Write", "Writing", R.drawable.ic_write_outline, R.drawable.ic_write_solid),
-    NavDef("Stats", "Analytics", R.drawable.ic_stats_outline, R.drawable.ic_stats_solid),
-    NavDef("Menu", "Settings", R.drawable.ic_menu_outline, R.drawable.ic_menu_solid),
+    NavDef("Home", "Home", R.drawable.ic_home_outline, R.drawable.ic_home_solid),
+    NavDef("Projects", "Projects", R.drawable.ic_stories_outline, R.drawable.ic_stories_solid),
+    NavDef("Write", "Writing Studio", R.drawable.ic_write_outline, R.drawable.ic_write_solid),
+    NavDef("Insights", "Insights", R.drawable.ic_stats_outline, R.drawable.ic_stats_solid),
+    NavDef("Settings", "Settings", R.drawable.ic_menu_outline, R.drawable.ic_menu_solid),
 )
 
 /** Top bar shown on every tab: logo, search and theme buttons, plus the main navigation on wide screens. */

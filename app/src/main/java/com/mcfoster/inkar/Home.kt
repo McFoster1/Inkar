@@ -2,6 +2,7 @@ package com.mcfoster.inkar
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,6 +22,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -50,6 +52,8 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
     val totalWords = stories.sumOf { it.words }
     val bkDue = repo.bkDue()
     var showGoal by remember { mutableStateOf(false) }
+    var showDash by remember { mutableStateOf(false) }
+    val dash = repo.dashboard()
     var sel by remember { mutableStateOf<Int?>(null) }
 
     val hour = LocalTime.now().hour
@@ -75,11 +79,11 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                         Txt("Your writing starts here.", 22f, InkText, FontWeight.SemiBold, align = TextAlign.Center)
                         Spacer(Modifier.height(6.dp))
                         Txt(
-                            "Create your first story and begin building your local writing workspace.",
+                            "Create your first project and begin building your local writing workspace.",
                             15f, InkMuted, align = TextAlign.Center,
                         )
                         Spacer(Modifier.height(20.dp))
-                        Btn("+ Create First Story", onNewStory, primary = true)
+                        Btn("+ Create First Project", onNewStory, primary = true)
                     }
                 }
             } else {
@@ -87,7 +91,10 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                     Txt("$greet, $name.", 26f, InkText, FontWeight.SemiBold, spacing = -0.26f)
                     Txt("Here's how your writing is going.", 15f, InkMuted)
                     Spacer(Modifier.height(16.dp))
-                    Btn("+ New Story", onNewStory, primary = true)
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Btn("+ New Project", onNewStory, primary = true)
+                        Btn("Customise", { showDash = true }, small = true)
+                    }
                     Spacer(Modifier.height(8.dp))
                 }
 
@@ -96,8 +103,8 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                     HCard(glow = Glow.TopLeft, borderColor = InkBlue) {
                         Txt("Back up your writing", 15f, InkText, FontWeight.Bold)
                         Txt(
-                            if (lastExport == 0L) "You have not made a backup yet. A backup protects your stories if this phone is lost or reset."
-                            else "Your last backup was ${ago(lastExport)}. A backup protects your stories if this phone is lost or reset.",
+                            if (lastExport == 0L) "You have not made a backup yet. A backup protects your projects if this phone is lost or reset."
+                            else "Your last backup was ${ago(lastExport)}. A backup protects your projects if this phone is lost or reset.",
                             13f, InkDim, modifier = Modifier.padding(top = 2.dp),
                         )
                         Spacer(Modifier.height(12.dp))
@@ -108,6 +115,7 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                     }
                 }
 
+                val bTotal: @Composable () -> Unit = {
                 HCard {
                     Txt("TOTAL WORDS", 11f, InkDim, FontWeight.SemiBold, spacing = 0.88f)
                     Spacer(Modifier.height(6.dp))
@@ -116,7 +124,9 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                     if (week > 0) Txt("+" + fmt(week) + " this week", 15f, InkOk, FontWeight.Medium)
                     else Txt("No words this week yet", 15f, InkDim)
                 }
+                }
 
+                val bStats: @Composable () -> Unit = {
                 val stats = listOf(
                     "WORDS TODAY" to fmt(today),
                     "CHAPTERS" to fmt(chapters),
@@ -137,9 +147,35 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                         }
                     }
                 }
+                }
 
+                val bTime: @Composable () -> Unit = {
+                HCard {
+                    Txt("WRITING TIME", 11f, InkDim, FontWeight.SemiBold, spacing = 0.88f)
+                    Spacer(Modifier.height(6.dp))
+                    if (repo.hasSessions()) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(32.dp)) {
+                            Column {
+                                Txt(durationLabel(repo.sessionSeconds(1)), 26f, InkText, FontWeight.Bold)
+                                Txt("Today", 13f, InkMuted)
+                            }
+                            Column {
+                                Txt(durationLabel(repo.sessionSeconds(7)), 26f, InkText, FontWeight.Bold)
+                                Txt("Last 7 days", 13f, InkMuted)
+                            }
+                        }
+                        Txt("Time with the editor open, counted since Inkar 2.0.", 13f, InkDim, modifier = Modifier.padding(top = 8.dp))
+                    } else {
+                        Txt("Time tracking starts the next time you write.", 15f, InkMuted)
+                    }
+                }
+                }
+
+                val bChart: @Composable () -> Unit = {
                 WritingChartCard(repo, goal, sel) { sel = it }
+                }
 
+                val bGoal: @Composable () -> Unit = {
                 HCard {
                     Txt("DAILY GOAL", 11f, InkDim, FontWeight.SemiBold, spacing = 0.88f)
                     Spacer(Modifier.height(4.dp))
@@ -161,9 +197,11 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                         Btn("Change goal", { showGoal = true }, small = true)
                     }
                 }
+                }
 
+                val bRecent: @Composable () -> Unit = {
                 HCard {
-                    Txt("Recent Stories", 15f, InkText, FontWeight.SemiBold)
+                    Txt("Recent Projects", 15f, InkText, FontWeight.SemiBold)
                     val recent = stories.sortedByDescending { it.updatedAt }.take(4)
                     for ((i, s) in recent.withIndex()) {
                         if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(InkBorder))
@@ -182,8 +220,66 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                         }
                     }
                 }
+                }
+
+                for (item in dash) {
+                    if (!item.on) continue
+                    key(item.id) {
+                        when (item.id) {
+                            "total" -> bTotal()
+                            "stats" -> bStats()
+                            "time" -> bTime()
+                            "chart" -> bChart()
+                            "goal" -> bGoal()
+                            "recent" -> bRecent()
+                            else -> {}
+                        }
+                    }
+                }
             }
         }
+    }
+
+    if (showDash) {
+        var draft by remember { mutableStateOf(repo.dashboard()) }
+        AlertDialog(
+            onDismissRequest = { showDash = false },
+            containerColor = InkCard,
+            title = { Txt("Customise Home", 18f, InkText, FontWeight.SemiBold) },
+            text = {
+                Column {
+                    Txt("Tap a card to show or hide it. Use the arrows to reorder.", 13f, InkMuted, modifier = Modifier.padding(bottom = 8.dp))
+                    draft.forEachIndexed { i, d ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Row(
+                                Modifier.weight(1f)
+                                    .clickable { draft = draft.mapIndexed { j, x -> if (j == i) DashItem(x.id, !x.on) else x } }
+                                    .padding(vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Txt(if (d.on) "●" else "○", 16f, if (d.on) InkBlue else InkDim, modifier = Modifier.width(26.dp))
+                                Txt(DASH_NAMES[d.id] ?: d.id, 15f, if (d.on) InkText else InkMuted)
+                            }
+                            IconSq(R.drawable.ic_up, { draft = movedItem(draft, i, -1) }, enabled = i > 0)
+                            Spacer(Modifier.width(6.dp))
+                            IconSq(R.drawable.ic_down, { draft = movedItem(draft, i, 1) }, enabled = i < draft.size - 1)
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    repo.setDashboard(draft)
+                    showDash = false
+                }) { Txt("Save", 15f, InkBlue, FontWeight.Medium) }
+            },
+            dismissButton = {
+                Row {
+                    TextButton(onClick = { draft = DASH_DEFAULT.map { id -> DashItem(id, true) } }) { Txt("Reset", 15f, InkMuted) }
+                    TextButton(onClick = { showDash = false }) { Txt("Cancel", 15f, InkMuted) }
+                }
+            },
+        )
     }
 
     if (showGoal) {
@@ -204,4 +300,14 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
             dismissButton = { TextButton(onClick = { showGoal = false }) { Txt("Cancel", 15f, InkMuted) } },
         )
     }
+}
+
+private fun movedItem(list: List<DashItem>, i: Int, delta: Int): List<DashItem> {
+    val j = i + delta
+    if (j < 0 || j >= list.size) return list
+    val m = list.toMutableList()
+    val t = m[i]
+    m[i] = m[j]
+    m[j] = t
+    return m
 }
