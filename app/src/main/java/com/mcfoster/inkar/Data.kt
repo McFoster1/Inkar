@@ -865,6 +865,16 @@ class Repo private constructor(context: Context) {
         commit()
     }
 
+    fun accent(): Int {
+        track()
+        return root.optInt("accent", 0)
+    }
+
+    fun setAccent(c: Int) {
+        root.put("accent", c)
+        commit()
+    }
+
     private fun themeFor(p: String): String {
         if (p == "system") return "system"
         return if (PALS.firstOrNull { it.key == p }?.light == true) "light" else "dark"

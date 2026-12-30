@@ -84,6 +84,7 @@ class Pal(
 )
 
 val PALS = listOf(
+    Pal("streak", "Streak Red", false, Color(0xFF0F0F0F), Color(0xFF1B1B1B), Color(0xFF242426), Color(0xFFF2DEDC), Color(0xFFFF3B30)),
     Pal("obsidian", "Obsidian Blue", false, Color(0xFF0A0E17), Color(0xFF111723), Color(0xFF192131), Color(0xFFFFFFFF), Color(0xFF2563EB)),
     Pal("violet", "Midnight Violet", false, Color(0xFF0D0B18), Color(0xFF151229), Color(0xFF1E1A38), Color(0xFFFFFFFF), Color(0xFF7C5CFA)),
     Pal("graphite", "Graphite", false, Color(0xFF141619), Color(0xFF1C1F24), Color(0xFF262A31), Color(0xFFFFFFFF), Color(0xFF3B6BD0)),
@@ -114,11 +115,14 @@ object Theme {
     var palette by mutableStateOf("obsidian")
     var sysDark by mutableStateOf(true)
     var amoled by mutableStateOf(false)
+    /** ARGB accent chosen by the user; 0 keeps the theme's own accent. */
+    var accent by mutableStateOf(0)
     val pal: Pal get() = palFor(palette, sysDark)
     val isLight: Boolean get() = pal.light
 }
 
-val InkBlue: Color get() = Theme.pal.accent
+val ACCENTS = listOf(0xFFFF3B30, 0xFFF59E0B, 0xFF22C55E, 0xFF2563EB, 0xFF7C5CFA, 0xFFEC4899).map { it.toInt() }
+val InkBlue: Color get() = if (Theme.accent != 0) Color(Theme.accent) else Theme.pal.accent
 val InkOk = Color(0xFF22C55E)
 val InkBad = Color(0xFFEF4444)
 val InkBg: Color get() = if (!Theme.isLight && Theme.amoled) Color(0xFF000000) else Theme.pal.bg
@@ -129,8 +133,8 @@ val InkBorder: Color get() = Theme.pal.ink.copy(alpha = if (Theme.isLight) 0.09f
 val InkText: Color get() = Theme.pal.ink.copy(alpha = 0.95f)
 val InkMuted: Color get() = Theme.pal.ink.copy(alpha = 0.65f)
 val InkDim: Color get() = Theme.pal.ink.copy(alpha = if (Theme.isLight) 0.42f else 0.38f)
-val InkGlow: Color get() = Theme.pal.accent.copy(alpha = if (Theme.isLight) 0.08f else 0.18f)
-val InkGlow2: Color get() = Theme.pal.accent.copy(alpha = if (Theme.isLight) 0.30f else 0.45f)
+val InkGlow: Color get() = InkBlue.copy(alpha = if (Theme.isLight) 0.08f else 0.18f)
+val InkGlow2: Color get() = InkBlue.copy(alpha = if (Theme.isLight) 0.30f else 0.45f)
 val InkPop: Color get() = if (Theme.isLight) Theme.pal.card.copy(alpha = 0.92f) else Theme.pal.el.copy(alpha = 0.90f)
 
 fun inkColorScheme() = if (Theme.isLight) {

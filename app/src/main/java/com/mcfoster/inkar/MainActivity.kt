@@ -81,17 +81,20 @@ class MainActivity : ComponentActivity() {
         Theme.mode = repo.theme()
         Theme.palette = repo.palette()
         Theme.amoled = repo.amoled()
+        Theme.accent = repo.accent()
         Theme.sysDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         applyBars(Theme.isLight)
         setContent {
             val saved = repo.theme()
             val savedPalette = repo.palette()
             val amoledOn = repo.amoled()
+            val accentPick = repo.accent()
             val sysDark = isSystemInDarkTheme()
             SideEffect {
                 Theme.mode = saved
                 Theme.palette = savedPalette
                 Theme.amoled = amoledOn
+                Theme.accent = accentPick
                 Theme.sysDark = sysDark
             }
             val light = Theme.isLight

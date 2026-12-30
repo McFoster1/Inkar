@@ -1,5 +1,7 @@
 package com.mcfoster.inkar
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.size
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -144,6 +146,18 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
             Txt("Appearance", 18f, InkText, FontWeight.Bold)
             HSelect("Theme", paletteLabel(repo.palette()), THEME_OPTS, { repo.setPalette(paletteKey(it)) })
             Spacer(Modifier.height(14.dp))
+            Txt("Accent colour", 16f, InkText, FontWeight.SemiBold)
+            Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                (listOf(0) + ACCENTS).forEach { c ->
+                    Box(
+                        Modifier.size(32.dp).clip(CircleShape)
+                            .background(if (c == 0) Theme.pal.accent else Color(c))
+                            .border(if (repo.accent() == c) 3.dp else 0.dp, if (repo.accent() == c) InkText else Color.Transparent, CircleShape)
+                            .clickable { repo.setAccent(c) },
+                        contentAlignment = Alignment.Center,
+                    ) { if (c == 0) Txt("A", 13f, Color.White, FontWeight.Bold) }
+                }
+            }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 VecIcon(R.drawable.ic_contrast, InkBlue, 24.dp)
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
