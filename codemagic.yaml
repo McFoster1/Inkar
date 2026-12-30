@@ -6,11 +6,35 @@ workflows:
     environment:
       java: 17
     scripts:
-      - name: Set Android SDK location
-        script: echo "sdk.dir=$ANDROID_SDK_ROOT" > "$CM_BUILD_DIR/local.properties"
       - name: Build debug APK
         script: |
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          set -e
+          SETTINGS=$(find "$CM_BUILD_DIR" -maxdepth 4 \( -name settings.gradle -o -name settings.gradle.kts \) | head -n 1)
+          if [ -z "$SETTINGS" ]; then
+            echo "No Gradle project on this branch. Files found:"
+            ls -a "$CM_BUILD_DIR"
+            exit 1
+          fi
+          cd "$(dirname "$SETTINGS")"
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          if [ -f gradlew ] && [ -f gradle/wrapper/gradle-wrapper.jar ]; then
+            bash gradlew assembleDebug
+          else
+            VERSION=$(grep -rhE 'gradle-version:' "$CM_BUILD_DIR/.github/workflows" 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)
+            if [ -z "$VERSION" ]; then
+              VERSION=$(grep -hoE 'distributions/gradle-[0-9.]+' gradle/wrapper/gradle-wrapper.properties 2>/dev/null | grep -oE '[0-9][0-9.]*' || true)
+            fi
+            if [ -z "$VERSION" ]; then
+              if grep -rqE "(^agp *= *\"9\.|com\.android\.application.*[\"']9\.|tools\.build:gradle:9\.)" --include='*.gradle' --include='*.kts' --include='*.toml' .; then
+                VERSION=9.5.0
+              else
+                VERSION=8.14.3
+              fi
+            fi
+            echo "Using Gradle $VERSION"
+            curl -fsSL -o /tmp/gradle.zip "https://services.gradle.org/distributions/gradle-$VERSION-bin.zip"
+            unzip -q -o /tmp/gradle.zip -d /tmp
+            "/tmp/gradle-$VERSION/bin/gradle" assembleDebug
+          fi
     artifacts:
-      - app/build/outputs/**/*.apk
+      - "**/build/outputs/apk/**/*.apk"
