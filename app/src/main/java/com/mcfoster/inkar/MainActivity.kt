@@ -317,7 +317,7 @@ private fun InkarApp(repo: Repo) {
             ) {
                 BottomBar(tab) { selectTab(it) }
             }
-            val inset by animateColorAsState(if (showBottom) InkCard else InkBg, tween(200), label = "inset")
+            val inset by animateColorAsState(InkBg, tween(200), label = "inset")
             Box(Modifier.fillMaxWidth().background(inset).navigationBarsPadding())
         }
 
@@ -346,9 +346,9 @@ private fun InkarApp(repo: Repo) {
 
 @Composable
 private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
-    Column(Modifier.fillMaxWidth().background(InkCard)) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(InkBorder))
-        Row(Modifier.fillMaxWidth()) {
+    val bar = RoundedCornerShape(50)
+    Box(Modifier.fillMaxWidth().background(InkBg).padding(horizontal = 14.dp, vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth().clip(bar).background(InkCard).border(1.dp, InkBorder, bar).padding(4.dp)) {
             NAV_DEFS.forEachIndexed { i, d ->
                 val on = i == selected
                 val color = if (on) InkBlue else InkDim
@@ -362,6 +362,8 @@ private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
                             scaleX = if (pressed) 0.94f else 1f
                             scaleY = if (pressed) 0.94f else 1f
                         }
+                        .clip(bar)
+                        .background(if (on) InkBlue.copy(alpha = 0.18f) else Color.Transparent)
                         .clickable(interactionSource = src, indication = null) { onSelect(i) }
                         .padding(top = 8.dp, bottom = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

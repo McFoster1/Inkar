@@ -83,7 +83,7 @@ fun Btn(
     @DrawableRes icon: Int? = null,
     enabled: Boolean = true,
 ) {
-    val shape = RoundedCornerShape(8.dp)
+    val shape = RoundedCornerShape(50)
     val bg = when {
         danger -> InkBad
         primary -> InkBlue
@@ -175,7 +175,7 @@ fun HCard(
     borderColor: Color = InkBorder,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(22.dp)
     val base = modifier.fillMaxWidth().clip(shape)
     Column(
         (if (glow == null) base.background(InkCard) else base.glowBg(glow)).border(1.dp, borderColor, shape).padding(18.dp),

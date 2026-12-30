@@ -128,15 +128,15 @@ fun Fab(onClick: () -> Unit, modifier: Modifier = Modifier) {
 /** Segmented control. accent = blue active segment (chart), otherwise card-coloured (filters). */
 @Composable
 fun HSeg(options: List<String>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier, accent: Boolean = false) {
-    Row(modifier.clip(RoundedCornerShape(8.dp)).background(InkEl).padding(2.dp)) {
+    Row(modifier.clip(RoundedCornerShape(16.dp)).background(InkEl).padding(4.dp)) {
         for (o in options) {
             val on = o == selected
             Box(
-                Modifier.clip(RoundedCornerShape(6.dp))
-                    .background(if (on) (if (accent) InkBlue else InkCard) else Color.Transparent)
+                Modifier.clip(RoundedCornerShape(12.dp))
+                    .background(if (on) InkBlue else Color.Transparent)
                     .clickable { onSelect(o) }
-                    .padding(horizontal = 12.dp, vertical = 5.dp),
-            ) { Txt(o, 13f, if (on) (if (accent) Color.White else InkText) else InkMuted, lh = 1.3f) }
+                    .padding(horizontal = 14.dp, vertical = 7.dp),
+            ) { Txt(o, 13f, if (on) Color.White else InkMuted, lh = 1.3f) }
         }
     }
 }
