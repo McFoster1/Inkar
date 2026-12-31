@@ -29,7 +29,7 @@ fun GoalRing(percent: Int) {
         Canvas(Modifier.fillMaxSize().padding(6.dp)) {
             val line = Stroke(9.dp.toPx(), cap = StrokeCap.Round)
             drawArc(track, 0f, 360f, false, style = line)
-            drawArc(fill, -90f, percent.coerceIn(0, 100) * 3.6f, false, style = line)
+            wavyArc(fill, percent, size.minDimension / 2f, 9.dp.toPx())
         }
         Txt("$percent%", 16f, InkText, FontWeight.ExtraBold)
     }
@@ -101,3 +101,20 @@ fun Modifier.pageEnter(key: Any?): Modifier {
 }
 
 val NavSpace: androidx.compose.ui.unit.Dp get() = Theme.navSpace.dp
+
+/** Progress arc with a wavy edge, clockwise from the top. */
+fun androidx.compose.ui.graphics.drawscope.DrawScope.wavyArc(color: androidx.compose.ui.graphics.Color, percent: Int, radius: Float, width: Float) {
+    val sweep = percent.coerceIn(0, 100) * 3.6f
+    if (sweep <= 0f) return
+    val path = androidx.compose.ui.graphics.Path()
+    var a = 0f
+    while (a <= sweep) {
+        val r = radius + width * 0.28f * kotlin.math.sin(Math.toRadians(a * 12.0)).toFloat()
+        val t = Math.toRadians(a - 90.0)
+        val x = center.x + r * kotlin.math.cos(t).toFloat()
+        val y = center.y + r * kotlin.math.sin(t).toFloat()
+        if (a == 0f) path.moveTo(x, y) else path.lineTo(x, y)
+        a += 2f
+    }
+    drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
+}

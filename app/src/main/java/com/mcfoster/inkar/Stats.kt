@@ -218,17 +218,7 @@ private fun WeeklyTargetCard(percent: Int, week: Int, target: Int, modifier: Mod
                     val r = 36.dp.toPx()
                     val c = Offset(size.width / 2f, size.height / 2f)
                     drawCircle(InkEl, radius = r, center = c, style = Stroke(stroke))
-                    if (percent > 0) {
-                        drawArc(
-                            color = InkBlue,
-                            startAngle = -90f,
-                            sweepAngle = 360f * percent / 100f,
-                            useCenter = false,
-                            topLeft = Offset(c.x - r, c.y - r),
-                            size = Size(2f * r, 2f * r),
-                            style = Stroke(stroke, cap = StrokeCap.Round),
-                        )
-                    }
+                    wavyArc(InkBlue, percent, r, stroke)
                 }
                 Txt("$percent%", 16f, InkText, FontWeight.Bold, lh = 1.2f, align = TextAlign.Center)
             }

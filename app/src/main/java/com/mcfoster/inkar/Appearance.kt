@@ -71,7 +71,7 @@ fun AppearancePage(repo: Repo, onBack: () -> Unit) {
 }
 
 @Composable
-private fun SettingRow(icon: Int, label: String, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit) {
+fun SettingRow(icon: Int, label: String, onClick: (() -> Unit)? = null, trailing: @Composable () -> Unit) {
     Row(
         Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,

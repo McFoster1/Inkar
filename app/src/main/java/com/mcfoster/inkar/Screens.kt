@@ -123,75 +123,76 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
         }
     }
 
-    var appearance by rememberSaveable { mutableStateOf(false) }
-    if (appearance) {
-        BackHandler { appearance = false }
-        AppearancePage(repo) { appearance = false }
-        return
-    }
-
-    Column(
+    var page by rememberSaveable { mutableStateOf("") }
+    var editProfile by rememberSaveable { mutableStateOf(false) }
+    if (page.isNotEmpty()) BackHandler { page = "" }
+    if (page == "Appearance") {
+        AppearancePage(repo) { page = "" }
+    } else Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp + NavSpace),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Txt("Settings", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
-
-        var editProfile by rememberSaveable { mutableStateOf(false) }
-        ProfileHeader(repo.name(), editProfile) { editProfile = !editProfile }
-        if (editProfile) {
-        HCard {
-            Txt("Profile", 18f, InkText, FontWeight.Bold)
-            HField(name, { name = it }, label = "Your name", maxLen = 60)
-            HField(goal, { goal = it.filter { ch -> ch.isDigit() }.take(6) }, label = "Daily word goal", keyboardType = KeyboardType.Number)
-            Spacer(Modifier.height(16.dp))
-            Btn("Save", {
-                repo.setProfile(name, goal.toIntOrNull() ?: repo.goal())
-                name = repo.name()
-                goal = repo.goal().toString()
-                toast(ctx, "Saved")
-            }, Modifier.fillMaxWidth(), primary = true)
-        }
-        }
-
-        HCard(Modifier.clickable { appearance = true }) {
-            Txt("Appearance  ›", 18f, InkText, FontWeight.Bold)
-            Txt("Theme, accent and background", 13f, InkMuted)
-        }
-
-        HCard {
-            Txt("Backup", 18f, InkText, FontWeight.Bold)
-            Txt(
-                "Last backup: " + if (lastExport == 0L) "never" else ago(lastExport),
-                15f, InkMuted, modifier = Modifier.padding(top = 4.dp),
-            )
-            Txt("Uses the same file as the HTML app, so backups work both ways.", 13f, InkDim, modifier = Modifier.padding(top = 2.dp))
-            HSelect(
-                "Backup reminder",
-                BK_OPTS.firstOrNull { it.first == bkEvery }?.second ?: "Every 2 weeks",
-                BK_OPTS.map { it.second },
-                { label -> repo.setBkEvery(BK_OPTS.first { it.second == label }.first) },
-            )
-            Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Btn("Import", { importPick.launch(arrayOf("*/*")) }, Modifier.weight(1f))
-                Btn("Export", exportBackup, Modifier.weight(1f), primary = true)
+        if (page.isEmpty()) {
+            Txt("Settings", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
+            ProfileHeader(repo.name(), editProfile) { editProfile = !editProfile }
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.clickable { page = "" }.padding(8.dp)) { VecIcon(R.drawable.ic_back, InkText, 24.dp) }
+                Txt(page, 30f, InkText, FontWeight.ExtraBold, modifier = Modifier.padding(start = 16.dp))
             }
         }
-
-        Txt("About", 18f, InkText, FontWeight.Bold)
-        AboutRow(onAbout)
-
-        HCard {
-            Txt("Clear local data", 18f, InkText, FontWeight.Bold)
-            Txt(
-                "Permanently deletes all projects, chapters and activity from this device.",
-                15f, InkMuted, modifier = Modifier.padding(top = 4.dp, bottom = 12.dp),
-            )
-            Btn("Clear local data…", { confirmClear = true }, bad = true)
+        if ((page.isEmpty() && editProfile) || page == "Preferences") {
+            HCard {
+                HField(name, { name = it }, label = "Your name", maxLen = 60)
+                HField(goal, { goal = it.filter { ch -> ch.isDigit() }.take(6) }, label = "Daily word goal", keyboardType = KeyboardType.Number)
+                Spacer(Modifier.height(16.dp))
+                Btn("Save", {
+                    repo.setProfile(name, goal.toIntOrNull() ?: repo.goal())
+                    name = repo.name()
+                    goal = repo.goal().toString()
+                    toast(ctx, "Saved")
+                }, Modifier.fillMaxWidth(), primary = true)
+            }
+        }
+        when (page) {
+            "" -> {
+                HCard {
+                    SettingRow(R.drawable.ic_palette, "Appearance", { page = "Appearance" }) {}
+                    SettingRow(R.drawable.ic_sliders, "Preferences", { page = "Preferences" }) {}
+                    SettingRow(R.drawable.ic_database, "Data", { page = "Data" }) {}
+                    SettingRow(R.drawable.ic_heart, "Support", { page = "Support" }) {}
+                }
+                HCard { SettingRow(R.drawable.ic_info, "About this app", onAbout) {} }
+            }
+            "Data" -> {
+                Txt("Last backup: " + if (lastExport == 0L) "never" else ago(lastExport), 14f, InkMuted)
+                HCard {
+                    SettingRow(R.drawable.ic_upload, "Import backup", { importPick.launch(arrayOf("*/*")) }) {}
+                    SettingRow(R.drawable.ic_dl, "Export backup", exportBackup) {}
+                    SettingRow(R.drawable.ic_alert, "Erase all data", { confirmClear = true }) {}
+                }
+                HCard {
+                    HSelect(
+                        "Backup reminder",
+                        BK_OPTS.firstOrNull { it.first == bkEvery }?.second ?: "Every 2 weeks",
+                        BK_OPTS.map { it.second },
+                        { label -> repo.setBkEvery(BK_OPTS.first { it.second == label }.first) },
+                    )
+                }
+            }
+            "Support" -> HCard {
+                SettingRow(R.drawable.ic_heart, "Share with a friend", {
+                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                        .putExtra(android.content.Intent.EXTRA_TEXT, "Inkar, an offline writing app: $REPO_URL")
+                    ctx.startActivity(android.content.Intent.createChooser(send, "Share Inkar"))
+                }) {}
+                SettingRow(R.drawable.ic_github, "Report an issue", {
+                    runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, Uri.parse("$REPO_URL/issues"))) }
+                }) {}
+            }
         }
     }
-
     if (confirmClear) {
         ConfirmModal(
             "Clear all local data?",
