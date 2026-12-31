@@ -36,14 +36,14 @@ fun AppearancePage(repo: Repo, onBack: () -> Unit) {
         }
         Txt("THEME, ACCENT AND BACKGROUND", 12f, InkMuted, FontWeight.Bold, spacing = 1.5f)
         HCard {
-            SettingRow(R.drawable.ic_contrast, "Theme") {
+            SettingRow(R.drawable.ic_sunmoon, "Theme") {
                 HSeg(listOf("System", "Light", "Dark"), repo.theme().replaceFirstChar { it.uppercase() }, { repo.setTheme(it.lowercase()) })
             }
-            SettingRow(R.drawable.ic_pen, "Accent color", { sheet = "accent" }) {
+            SettingRow(R.drawable.ic_palette, "Accent color", { sheet = "accent" }) {
                 Box(Modifier.size(28.dp).clip(CircleShape).background(InkBlue))
             }
-            SettingRow(R.drawable.ic_doc, "Background", { sheet = "bg" }) { Txt(repo.background(), 15f, InkMuted) }
-            SettingRow(R.drawable.ic_write_outline, "Font", { sheet = "font" }) { Txt(repo.font(), 15f, InkMuted) }
+            SettingRow(R.drawable.ic_image, "Background", { sheet = "bg" }) { Txt(repo.background(), 15f, InkMuted) }
+            SettingRow(R.drawable.ic_type, "Font", { sheet = "font" }) { Txt(repo.font(), 15f, InkMuted) }
         }
     }
     if (sheet.isNotEmpty()) {
