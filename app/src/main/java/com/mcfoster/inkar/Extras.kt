@@ -1,5 +1,10 @@
 package com.mcfoster.inkar
 
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -64,5 +69,33 @@ fun Heatmap(repo: Repo, goal: Int) {
                 }
             }
         }
+    }
+}
+
+/** Separate rounded filter chips. */
+@Composable
+fun HChips(options: List<String>, selected: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        options.forEach { o ->
+            val on = o == selected
+            Box(
+                Modifier.clip(RoundedCornerShape(14.dp)).background(if (on) InkBlue else InkEl)
+                    .clickable { onSelect(o) }.padding(horizontal = 18.dp, vertical = 10.dp),
+            ) { Txt(o, 14f, if (on) InkOnAccent else InkMuted, FontWeight.Bold) }
+        }
+    }
+}
+
+/** Fades and lifts the page in whenever [key] changes. */
+@Composable
+fun Modifier.pageEnter(key: Any?): Modifier {
+    val progress = remember { Animatable(1f) }
+    LaunchedEffect(key) {
+        progress.snapTo(0f)
+        progress.animateTo(1f, tween(220))
+    }
+    return graphicsLayer {
+        alpha = progress.value
+        translationY = (1f - progress.value) * 16.dp.toPx()
     }
 }

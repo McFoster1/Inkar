@@ -239,7 +239,7 @@ private fun InkarApp(repo: Repo) {
                     onSearch = { if (editing == null || !viewing) searching = true },
                 )
             }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
+            Box(Modifier.weight(1f).fillMaxWidth().pageEnter(if (searching) -1 else tab)) {
                 if (searching) {
                     SearchScreen(
                         repo,

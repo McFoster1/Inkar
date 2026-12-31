@@ -88,10 +88,10 @@ class Pal(
     val accent: Color,
 )
 
-val STREAK_LIGHT = Pal("streak", "Streak Red", true, Color(0xFFF7F3F2), Color(0xFFFFFFFF), Color(0xFFEEE7E6), Color(0xFF231716), Color(0xFFFF3B30))
+val STREAK_LIGHT = Pal("streak", "Streak Red", true, Color(0xFFF7F3F2), Color(0xFFFFFFFF), Color(0xFFEEE7E6), Color(0xFF231716), Color(0xFF2563EB))
 
 val PALS = listOf(
-    Pal("streak", "Streak Red", false, Color(0xFF0F0F0F), Color(0xFF1B1B1B), Color(0xFF242426), Color(0xFFF2DEDC), Color(0xFFFF3B30)),
+    Pal("streak", "Streak Red", false, Color(0xFF0F0F0F), Color(0xFF1B1B1B), Color(0xFF242426), Color(0xFFF2DEDC), Color(0xFF2563EB)),
     Pal("obsidian", "Obsidian Blue", false, Color(0xFF0A0E17), Color(0xFF111723), Color(0xFF192131), Color(0xFFFFFFFF), Color(0xFF2563EB)),
     Pal("violet", "Midnight Violet", false, Color(0xFF0D0B18), Color(0xFF151229), Color(0xFF1E1A38), Color(0xFFFFFFFF), Color(0xFF7C5CFA)),
     Pal("graphite", "Graphite", false, Color(0xFF141619), Color(0xFF1C1F24), Color(0xFF262A31), Color(0xFFFFFFFF), Color(0xFF3B6BD0)),

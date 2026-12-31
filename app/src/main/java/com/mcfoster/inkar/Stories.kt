@@ -90,7 +90,7 @@ fun StoriesPage(
                     Spacer(Modifier.height(24.dp))
                     HField(query, onQuery, placeholder = "Search projects", maxLen = 200)
                     Spacer(Modifier.height(12.dp))
-                    HSeg(listOf("All") + STATUSES, filter, onFilter, Modifier.horizontalScroll(rememberScrollState()))
+                    HChips(listOf("All") + STATUSES, filter, onFilter, Modifier.horizontalScroll(rememberScrollState()))
                     Spacer(Modifier.height(16.dp))
                 }
             }
