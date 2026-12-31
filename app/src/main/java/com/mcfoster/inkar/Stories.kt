@@ -166,8 +166,7 @@ private fun StoryCard(s: StoryV, onOpen: () -> Unit, onEdit: () -> Unit, onDelet
                     Txt(s.genre, 13f, InkMuted)
                     Pill(s.status)
                 }
-                if (s.description.isBlank()) Txt("No description", 14f, InkDim)
-                else Txt(s.description, 14f, InkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (s.description.isNotBlank()) Txt(s.description, 14f, InkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Txt(metaLine("${fmt(s.words)} words", "${s.chapters.size} ${chapterWord(s.chapters.size)}", ago(s.updatedAt)), 13f, InkMuted)
             }
             Box(Modifier.align(Alignment.CenterVertically)) { IconSq(R.drawable.ic_trash, onDelete, bad = true) }
@@ -309,25 +308,23 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
                     CoverImage(s.cover, s.title, s.color, 140.dp, (140f * 4f / 3f).dp)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Txt(s.title, 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
+                    Txt(s.title, when { s.title.length <= 18 -> 30f; s.title.length <= 32 -> 25f; s.title.length <= 48 -> 21f; else -> 18f }, InkText, FontWeight.ExtraBold, spacing = -0.3f)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Txt(s.genre, 13f, InkMuted)
                         Pill(s.status)
                     }
-                    if (s.description.isNotBlank()) Txt(s.description, 15f, InkMuted)
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Btn("+ New Chapter", { dlg = SDlg.NewCh }, primary = true)
-                        Btn("Edit project", { dlg = SDlg.EditStory }, small = true, icon = R.drawable.ic_pen)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Btn("Export", {
-                                val body = repo.storyExportBody(s.id)
-                                if (body == null) toast(ctx, "No chapters to export yet") else export(s.title, s.title, body)
-                            }, modifier = Modifier.weight(1f, fill = false), small = true, icon = R.drawable.ic_dl)
-                            Btn("Delete", { dlg = SDlg.DelStory }, small = true, bad = true, icon = R.drawable.ic_trash)
-                        }
-                    }
+                    Btn("+ New Chapter", { dlg = SDlg.NewCh }, primary = true)
                 }
             }
+            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Btn("Export", {
+                    val body = repo.storyExportBody(s.id)
+                    if (body == null) toast(ctx, "No chapters to export yet") else export(s.title, s.title, body)
+                }, modifier = Modifier.weight(1f), small = true, icon = R.drawable.ic_dl)
+                Btn("Edit project", { dlg = SDlg.EditStory }, modifier = Modifier.weight(1.3f), small = true, icon = R.drawable.ic_pencil)
+                Btn("Delete", { dlg = SDlg.DelStory }, modifier = Modifier.weight(1f), small = true, bad = true, icon = R.drawable.ic_trash)
+            }
+            if (s.description.isNotBlank()) Synopsis(s.description)
 
             // tabs
             Column(Modifier.padding(vertical = 20.dp)) {

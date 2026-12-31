@@ -1,5 +1,6 @@
 package com.mcfoster.inkar
 
+import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -66,7 +67,7 @@ fun AboutScreen(repo: Repo, onBack: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp + NavSpace),
+            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp + NavSpace),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -74,17 +75,25 @@ fun AboutScreen(repo: Repo, onBack: () -> Unit) {
             Txt("About", 30f, InkText, FontWeight.ExtraBold, modifier = Modifier.padding(start = 16.dp))
         }
         // header
-        val shape = RoundedCornerShape(16.dp)
-        Column(
-            Modifier.fillMaxWidth().clip(shape).background(InkCard).background(InkBlue.copy(alpha = 0.14f))
-                .border(1.dp, InkBlue.copy(alpha = 0.25f), shape).padding(vertical = 28.dp, horizontal = 18.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Image(painterResource(R.drawable.app_icon), null, Modifier.size(78.dp).clip(CircleShape), contentScale = ContentScale.Crop)
-            Txt("Inkar", 28f, InkText, FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
-            Txt("Version $version", 15f, InkMuted)
-            Txt("A private writing workspace for authors", 15f, InkMuted, modifier = Modifier.padding(top = 6.dp), align = TextAlign.Center)
-            Txt("Based on Streak by InlitX", 12f, InkDim, modifier = Modifier.padding(top = 8.dp), align = TextAlign.Center)
+        Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            val icon = RoundedCornerShape(22.dp)
+            Image(
+                painterResource(R.drawable.app_icon), null,
+                Modifier.align(Alignment.CenterHorizontally).size(96.dp)
+                    .shadow(24.dp, icon, ambientColor = InkBlue, spotColor = InkBlue).clip(icon),
+                contentScale = ContentScale.Crop,
+            )
+            Txt("Inkar", 46f, InkText, FontWeight.ExtraBold, modifier = Modifier.padding(top = 20.dp))
+            Txt("For the stories only you can tell.", 17f, InkMuted)
+            Txt(
+                "Inkar is a private writing workspace for authors. Plan your projects, write your chapters and watch your words add up. " +
+                    "No ads and no tracking. Your writing stays on your device.",
+                15f, InkText, modifier = Modifier.padding(top = 16.dp), lh = 1.7f,
+            )
+            Row(Modifier.padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Btn("GitHub", { uri.openUri(REPO_URL) }, Modifier.weight(1f), icon = R.drawable.ic_github)
+                Btn("Releases", { uri.openUri(RELEASES_URL) }, Modifier.weight(1f), icon = R.drawable.ic_dl)
+            }
         }
 
         // updates
@@ -156,16 +165,13 @@ fun AboutScreen(repo: Repo, onBack: () -> Unit) {
             }
         }
 
+        Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Txt("Made with ❤️ by @${REPO_SLUG.substringBefore('/')}", 15f, InkText, FontWeight.Bold)
+            Txt("v$version", 13f, InkDim)
+            Txt("Free software under the GNU GPLv3, with no warranty.\nBased on Streak by InlitX.", 12f, InkDim, align = TextAlign.Center)
+        }
     }
 
-    // links, pinned to the bottom
-    Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 8.dp + NavSpace), horizontalArrangement = Arrangement.SpaceEvenly) {
-        LinkButton("Website", { uri.openUri(REPO_URL) }) {
-            Image(painterResource(R.drawable.nib), null, Modifier.size(11.dp, 20.dp), contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(InkText))
-        }
-        LinkButton("Source", { uri.openUri(REPO_URL) }) { VecIcon(R.drawable.ic_github, InkText, 26.dp) }
-        LinkButton("Releases", { uri.openUri(RELEASES_URL) }) { VecIcon(R.drawable.ic_alert, InkText, 22.dp) }
-    }
     }
 }
 

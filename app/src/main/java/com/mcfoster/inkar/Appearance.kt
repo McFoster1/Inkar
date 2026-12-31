@@ -50,7 +50,7 @@ fun AppearancePage(repo: Repo, onBack: () -> Unit) {
             SettingRow(R.drawable.ic_sunmoon, "Animations") {
                 HSeg(listOf("Off", "On"), if (repo.anim()) "On" else "Off", { repo.setAnim(it == "On") })
             }
-            SettingRow(R.drawable.ic_stats_outline, "Widgets", { widgets = true }) {}
+            SettingRow(R.drawable.ic_widgets, "Widgets", { widgets = true }) {}
             SettingRow(R.drawable.ic_type, "Font", { sheet = "font" }) { Txt(repo.font(), 15f, InkMuted) }
         }
     }

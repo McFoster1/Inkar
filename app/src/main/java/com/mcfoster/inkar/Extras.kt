@@ -1,5 +1,9 @@
 package com.mcfoster.inkar
 
+import androidx.compose.ui.unit.sp
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.animation.animateContentSize
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
@@ -159,4 +163,26 @@ fun NoTapFlash(content: @Composable () -> Unit) {
         androidx.compose.material3.LocalRippleConfiguration provides null,
         content = content,
     )
+}
+
+/** A description that opens and closes on tap. */
+@Composable
+fun Synopsis(text: String) {
+    var open by androidx.compose.runtime.saveable.rememberSaveable(text) { androidx.compose.runtime.mutableStateOf(false) }
+    var long by remember(text) { androidx.compose.runtime.mutableStateOf(false) }
+    val shape = RoundedCornerShape(22.dp)
+    Column(
+        Modifier.padding(top = 14.dp).fillMaxWidth().clip(shape).background(InkCard).clickable { open = !open }
+            .then(if (Theme.anim) Modifier.animateContentSize() else Modifier).padding(18.dp),
+    ) {
+        Box(Modifier.clip(RoundedCornerShape(8.dp)).background(InkBlue.copy(alpha = 0.18f)).padding(horizontal = 12.dp, vertical = 5.dp)) {
+            Txt("Synopsis", 13f, InkBlue, FontWeight.Bold)
+        }
+        androidx.compose.material3.Text(
+            text, color = InkMuted, fontSize = 15.sp, lineHeight = 22.sp,
+            maxLines = if (open) Int.MAX_VALUE else 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            onTextLayout = { if (!open) long = it.hasVisualOverflow }, modifier = Modifier.padding(top = 10.dp),
+        )
+        if (long || open) Txt(if (open) "Tap to show less" else "Tap to read more...", 13f, InkBlue, FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
+    }
 }

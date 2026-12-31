@@ -26,6 +26,8 @@ import java.time.LocalDate
 private fun prefs(c: Context) = c.getSharedPreferences("widgets", Context.MODE_PRIVATE)
 private val WIDGET_COLORS = listOf("121216", "1C1C22", "3A3A44", "F2F2F5", "7C5CFF", "2196F3", "00BCD4", "009688", "4CAF50", "FFC107", "FF9800", "F44336", "E91E63", "607D8B").map { Color.parseColor("#$it") }
 
+private fun accentOf(repo: Repo): Int = repo.accent().takeIf { it != 0 } ?: Color.parseColor("#2563EB")
+
 fun drawWidget(c: Context, kind: String): Bitmap {
     val p = prefs(c)
     val repo = Repo.get(c)
@@ -69,7 +71,7 @@ fun drawWidget(c: Context, kind: String): Bitmap {
         val card = p.getBoolean("heatmap.card", false)
         paint.textAlign = if (card) Paint.Align.LEFT else Paint.Align.CENTER
         text(if (card) "${fmt(repo.weekWords())} words this week" else "Activity", if (card) 36f else w / 2f, 70f, 40f)
-        val dot = p.getInt("heatmap.dot", WIDGET_COLORS[4])
+        val dot = p.getInt("heatmap.dot", accentOf(repo))
         val now = LocalDate.now()
         val start = now.minusDays(now.dayOfWeek.value - 1L).minusWeeks(21)
         val step = (w - 64) / 22f
@@ -156,7 +158,7 @@ fun WidgetsPage(onBack: () -> Unit) {
                 Image(preview, label, Modifier.fillMaxWidth().height(if (kind == "summary") 170.dp else 160.dp))
                 if (editing.isEmpty()) Row(Modifier.fillMaxWidth().padding(top = 10.dp).clickable { editing = kind }, horizontalArrangement = Arrangement.SpaceBetween) {
                     Txt(label, 16f, InkText, FontWeight.SemiBold)
-                    VecIcon(R.drawable.ic_pen, InkBlue, 20.dp)
+                    VecIcon(R.drawable.ic_pencil, InkBlue, 20.dp)
                 }
             }
         }
@@ -170,7 +172,7 @@ fun WidgetsPage(onBack: () -> Unit) {
                 } else {
                     SegmentBar(listOf("Classic", "Card"), if (p.getBoolean("heatmap.card", false)) "Card" else "Classic") { change { putBoolean("heatmap.card", it == "Card") } }
                     Txt("Dot color", 15f, InkText, FontWeight.SemiBold, modifier = Modifier.padding(vertical = 8.dp))
-                    Swatches(p.getInt("heatmap.dot", WIDGET_COLORS[4])) { change { putInt("heatmap.dot", it) } }
+                    Swatches(p.getInt("heatmap.dot", accentOf(Repo.get(ctx)))) { change { putInt("heatmap.dot", it) } }
                 }
             }
             HCard {
