@@ -142,19 +142,7 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
                 Txt(page, 30f, InkText, FontWeight.ExtraBold, modifier = Modifier.padding(start = 16.dp))
             }
         }
-        if (page.isEmpty() && editProfile) {
-            HCard {
-                HField(name, { name = it }, label = "Your name", maxLen = 60)
-                HField(goal, { goal = it.filter { ch -> ch.isDigit() }.take(6) }, label = "Daily word goal", keyboardType = KeyboardType.Number)
-                Spacer(Modifier.height(16.dp))
-                Btn("Save", {
-                    repo.setProfile(name, goal.toIntOrNull() ?: repo.goal())
-                    name = repo.name()
-                    goal = repo.goal().toString()
-                    toast(ctx, "Saved")
-                }, Modifier.fillMaxWidth(), primary = true)
-            }
-        }
+        if (editProfile) ProfileSheet(repo) { editProfile = false }
         when (page) {
             "" -> {
                 HCard {

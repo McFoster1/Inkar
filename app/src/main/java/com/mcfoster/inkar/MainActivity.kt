@@ -107,6 +107,8 @@ class MainActivity : ComponentActivity() {
             val lookPick = repo.look()
             val gradientOn = repo.gradient()
             val dotsOn = repo.background() == "Dots"
+            val glassOn = repo.glass()
+            val animOn = repo.anim()
             val fontPick = repo.font()
             val sysDark = isSystemInDarkTheme()
             SideEffect {
@@ -117,6 +119,8 @@ class MainActivity : ComponentActivity() {
                 Theme.look = lookPick
                 Theme.gradient = gradientOn
                 Theme.dots = dotsOn
+                Theme.glass = glassOn
+                Theme.anim = animOn
                 Theme.font = fontPick
                 Theme.sysDark = sysDark
             }
@@ -132,7 +136,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = inkColorScheme()) {
                 Surface(modifier = Modifier.fillMaxSize(), color = InkBg) {
                     Box(Modifier.fillMaxSize()) {
-                        ProvideTextStyle(TextStyle(fontFamily = appFamily())) { InkarApp(repo) }
+                        ProvideTextStyle(TextStyle(fontFamily = appFamily())) { NoTapFlash { InkarApp(repo) } }
                         AnimatedVisibility(visible = !splashDone, enter = EnterTransition.None, exit = fadeOut(tween(350))) {
                             SplashScreen()
                         }
@@ -261,7 +265,7 @@ private fun InkarApp(repo: Repo) {
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(shrink)) {
-                Box(Modifier.fillMaxSize().pageEnter(if (searching) -1 else tab)) {
+                Box(Modifier.fillMaxSize().fadeTop().pageEnter(if (searching) -1 else tab)) {
                 if (searching) {
                     SearchScreen(
                         repo,
@@ -386,10 +390,10 @@ private fun BottomBar(selected: Int, compact: Boolean, onSelect: (Int) -> Unit) 
     val side by animateDpAsState(if (compact) 48.dp else 14.dp, tween(220), label = "side")
     BoxWithConstraints(
         Modifier.padding(start = side, end = side, bottom = 8.dp).fillMaxWidth()
-            .shadow(12.dp, bar).clip(bar).background(InkCard).border(1.dp, InkBorder, bar).padding(4.dp),
+            .shadow(12.dp, bar).clip(bar).background(InkCard.copy(alpha = if (Theme.glass) 0.86f else 1f)).border(1.dp, InkBorder, bar).padding(4.dp),
     ) {
         val item = maxWidth / NAV_DEFS.size
-        val pos by androidx.compose.animation.core.animateFloatAsState(selected.toFloat(), spring(dampingRatio = 0.75f, stiffness = 400f), label = "pill")
+        val pos by androidx.compose.animation.core.animateFloatAsState(selected.toFloat(), if (Theme.anim) spring(dampingRatio = 0.75f, stiffness = 400f) else androidx.compose.animation.core.snap(), label = "pill")
         Box(Modifier.matchParentSize()) {
             Box(Modifier.offset(x = item * pos).width(item).fillMaxHeight().clip(bar).background(InkBlue.copy(alpha = 0.18f)))
         }

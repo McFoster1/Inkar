@@ -15,11 +15,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 private val SWATCHES = listOf(
-    0xFF2563EB, 0xFFFF3B30, 0xFFFF6B6B, 0xFFC0392B, 0xFFFF375F, 0xFFFF2D92, 0xFFFF9500,
-    0xFFFF6D00, 0xFFFF8C42, 0xFFFFCC00, 0xFFA8E063, 0xFF7ED321, 0xFF30D158,
-    0xFF00C853, 0xFF1ABC9C, 0xFF4ECDC4, 0xFF006689, 0xFF00BCD4, 0xFF5AC8FA,
-    0xFF0A84FF, 0xFF2196F3, 0xFF5856D6, 0xFF7C3AED, 0xFF9B59B6, 0xFFBF5AF2,
-    0xFFE91E8C, 0xFFFF6EB4, 0xFFA0522D, 0xFF8B6914, 0xFF8E8E93, 0xFF636366,
+    0xFFFF3B30, 0xFFFF6B6B, 0xFFC0392B, 0xFFFF375F, 0xFFFF2D92, 0xFFFF9500, 0xFFFF6D00, 0xFFFF8C42, 0xFFE67E22, 0xFFFFCC00, 0xFFFFD60A, 0xFFF4D03F, 0xFFA8E063, 0xFF7ED321, 0xFF30D158, 0xFF34C759, 0xFF00C853, 0xFF2ECC71, 0xFF1ABC9C, 0xFF4ECDC4, 0xFF006689, 0xFF26C6DA, 0xFF00BCD4, 0xFF5AC8FA, 0xFF0A84FF, 0xFF007AFF, 0xFF2196F3, 0xFF3498DB, 0xFF5856D6, 0xFF7C3AED, 0xFF9B59B6, 0xFF6C3483, 0xFFBF5AF2, 0xFFE91E8C, 0xFFFF6EB4, 0xFFA0522D, 0xFF8B6914, 0xFF8E8E93, 0xFF636366, 0xFF48484A, 0xFFFFFFFF, 0xFF1C1C1E, 0xFF2563EB,
 ).map { Color(it) }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -43,6 +39,12 @@ fun AppearancePage(repo: Repo, onBack: () -> Unit) {
                 Box(Modifier.size(28.dp).clip(CircleShape).background(InkBlue))
             }
             SettingRow(R.drawable.ic_image, "Background", { sheet = "bg" }) { Txt(repo.background(), 15f, InkMuted) }
+            SettingRow(R.drawable.ic_stats_outline, "Glass effects") {
+                HSeg(listOf("Off", "On"), if (repo.glass()) "On" else "Off", { repo.setGlass(it == "On") })
+            }
+            SettingRow(R.drawable.ic_sunmoon, "Animations") {
+                HSeg(listOf("Off", "On"), if (repo.anim()) "On" else "Off", { repo.setAnim(it == "On") })
+            }
             SettingRow(R.drawable.ic_type, "Font", { sheet = "font" }) { Txt(repo.font(), 15f, InkMuted) }
         }
     }
@@ -88,13 +90,13 @@ fun SettingRow(icon: Int, label: String, onClick: (() -> Unit)? = null, trailing
 @Composable
 private fun AccentPicker(repo: Repo) {
     var tab by remember { mutableStateOf("Colors") }
-    var custom by remember { mutableStateOf(InkBlue) }
+    val custom = InkBlue
     Txt("Accent color", 22f, InkText, FontWeight.ExtraBold)
     Txt("Used on buttons and highlights", 14f, InkMuted)
     HSeg(listOf("Colors", "Custom"), tab, { tab = it })
     if (tab == "Colors") {
-        SWATCHES.chunked(6).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        SWATCHES.chunked(8).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { c ->
                     val on = InkBlue == c
                     Box(
@@ -103,16 +105,10 @@ private fun AccentPicker(repo: Repo) {
                             .clickable { repo.setAccent(c.toArgb()) },
                     )
                 }
+                repeat(8 - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     } else {
-        Box(Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp)).background(custom))
-        listOf("Red" to custom.red, "Green" to custom.green, "Blue" to custom.blue).forEachIndexed { i, (name, v) ->
-            Txt(name, 13f, InkMuted)
-            Slider(value = v, onValueChange = {
-                custom = Color(if (i == 0) it else custom.red, if (i == 1) it else custom.green, if (i == 2) it else custom.blue)
-            })
-        }
-        Btn("Use this color", { repo.setAccent(custom.toArgb()) }, Modifier.fillMaxWidth(), primary = true)
+        ColorWheel(custom) { repo.setAccent(it.toArgb()) }
     }
 }

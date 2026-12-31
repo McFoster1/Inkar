@@ -888,6 +888,11 @@ class Repo private constructor(context: Context) {
     fun font(): String { track(); return root.optString("font", "Default") }
     fun setFont(v: String) { root.put("font", v); commit() }
 
+    fun glass(): Boolean { track(); return root.optBoolean("glass", true) }
+    fun setGlass(v: Boolean) { root.put("glass", v); commit() }
+    fun anim(): Boolean { track(); return root.optBoolean("anim", true) }
+    fun setAnim(v: Boolean) { root.put("anim", v); commit() }
+
     private fun themeFor(p: String): String {
         if (p == "system") return "system"
         return if (PALS.firstOrNull { it.key == p }?.light == true) "light" else "dark"

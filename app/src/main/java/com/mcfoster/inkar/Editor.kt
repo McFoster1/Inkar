@@ -332,6 +332,35 @@ private class WriterLineSpan(var lineHeightPx: Int, var gapPx: Int) : LineHeight
 /** EditText that pastes as plain text and reports selection changes. */
 class WriterEditText(ctx: Context) : EditText(ctx) {
     var onSel: ((Int, Int) -> Unit)? = null
+    private val scroller = android.widget.OverScroller(ctx)
+    private var tracker: android.view.VelocityTracker? = null
+
+    override fun onTouchEvent(event: android.view.MotionEvent): Boolean {
+        if (event.actionMasked == android.view.MotionEvent.ACTION_DOWN) {
+            scroller.forceFinished(true)
+            tracker?.recycle()
+            tracker = android.view.VelocityTracker.obtain()
+        }
+        tracker?.addMovement(event)
+        val handled = super.onTouchEvent(event)
+        if (event.actionMasked == android.view.MotionEvent.ACTION_UP) {
+            tracker?.computeCurrentVelocity(1000)
+            val v = tracker?.yVelocity ?: 0f
+            val max = (layout?.height ?: 0) + totalPaddingTop + totalPaddingBottom - height
+            if (max > 0 && kotlin.math.abs(v) > 300f) {
+                scroller.fling(0, scrollY, 0, (-v * 1.6f).toInt(), 0, 0, 0, max)
+                postInvalidateOnAnimation()
+            }
+        }
+        return handled
+    }
+
+    override fun computeScroll() {
+        if (scroller.computeScrollOffset()) {
+            scrollTo(scrollX, scroller.currY)
+            postInvalidateOnAnimation()
+        }
+    }
 
     override fun onSelectionChanged(selStart: Int, selEnd: Int) {
         super.onSelectionChanged(selStart, selEnd)
@@ -528,6 +557,8 @@ class WriterController(private val initialText: String, private val initialFlags
             refreshActive()
         }
     }
+
+    fun recount() { dirty++ }
 
     private fun hasListWork(e: Editable): Boolean =
         e.getSpans(0, e.length, ListMarkSpan::class.java).isNotEmpty() ||
@@ -870,11 +901,7 @@ private fun EditorBody(
         Modifier.widthIn(max = 760.dp).fillMaxSize().padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        if (focus) {
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.End) {
-                Txt("Exit focus", 13f, InkDim, modifier = Modifier.clickable { focus = false }.padding(horizontal = 8.dp, vertical = 10.dp), lh = 1.3f)
-            }
-        } else {
+        if (!focus) {
         // header: back, status, view, export
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
@@ -973,6 +1000,7 @@ private fun EditorBody(
                     v.isVerticalScrollBarEnabled = true
                     v.overScrollMode = View.OVER_SCROLL_NEVER
                     ctl.attach(v)
+                    v.post { ctl.recount() }
                 }
             },
             update = { v ->
@@ -988,18 +1016,19 @@ private fun EditorBody(
             wc(t) to t.replace("\n", "").length
         }
         Row(
-            Modifier.fillMaxWidth().padding(vertical = 4.dp),
-            horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
             Txt("${fmt(counts.first)} words", 13f, InkMuted, lh = 1.3f)
             Txt("${fmt(counts.second)} characters", 13f, InkMuted, lh = 1.3f)
-            if (!viewing && !focus) {
+            if (focus || !viewing) {
                 Txt(
-                    "Focus", 13f, InkBlue, FontWeight.SemiBold,
+                    if (focus) "Exit focus" else "Focus", 13f, InkBlue, FontWeight.SemiBold,
                     modifier = Modifier.clickable {
                         showFp = false
-                        focus = true
-                    }.padding(horizontal = 6.dp, vertical = 10.dp),
+                        focus = !focus
+                    }.padding(horizontal = 4.dp, vertical = 6.dp),
                     lh = 1.3f,
                 )
             }

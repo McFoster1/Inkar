@@ -1,5 +1,6 @@
 package com.mcfoster.inkar
 
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
@@ -38,14 +39,12 @@ fun GoalRing(percent: Int) {
 @Composable
 fun ProfileHeader(name: String, editing: Boolean, onEdit: () -> Unit) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(92.dp).clip(CircleShape).background(InkBlue), contentAlignment = Alignment.Center) {
-            Txt(name.take(1).uppercase(), 36f, InkOnAccent, FontWeight.ExtraBold)
-        }
+        Avatar(name)
         Txt(name, 20f, InkText, FontWeight.ExtraBold, modifier = Modifier.padding(vertical = 10.dp))
         Box(
             Modifier.clip(CircleShape).background(InkBlue.copy(alpha = 0.16f)).clickable(onClick = onEdit)
                 .padding(horizontal = 18.dp, vertical = 8.dp),
-        ) { Txt(if (editing) "Close" else "Edit profile", 14f, InkBlue, FontWeight.Bold) }
+        ) { Txt("Edit profile", 14f, InkBlue, FontWeight.Bold) }
     }
 }
 
@@ -91,6 +90,7 @@ fun HChips(options: List<String>, selected: String, onSelect: (String) -> Unit, 
 fun Modifier.pageEnter(key: Any?): Modifier {
     val progress = remember { Animatable(1f) }
     LaunchedEffect(key) {
+        if (!Theme.anim) return@LaunchedEffect
         progress.snapTo(0f)
         progress.animateTo(1f, tween(220))
     }
@@ -132,4 +132,31 @@ fun SegmentBar(options: List<String>, selected: String, onSelect: (String) -> Un
             ) { Txt(o, 13f, if (on) InkOnAccent else InkMuted, FontWeight.Bold, maxLines = 1) }
         }
     }
+}
+
+/** Fades content out under the status bar so there is no hard edge. */
+fun Modifier.fadeTop(): Modifier = if (!Theme.glass) this else
+    graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        drawRect(
+            androidx.compose.ui.graphics.Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, androidx.compose.ui.graphics.Color.Black), 0f, 24.dp.toPx()),
+            size = androidx.compose.ui.geometry.Size(size.width, 24.dp.toPx()),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }
+
+object NoIndication : androidx.compose.foundation.IndicationNodeFactory {
+    override fun create(interactionSource: androidx.compose.foundation.interaction.InteractionSource): androidx.compose.ui.node.DelegatableNode = object : Modifier.Node() {}
+    override fun hashCode() = -1
+    override fun equals(other: Any?) = other === this
+}
+
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+fun NoTapFlash(content: @Composable () -> Unit) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.foundation.LocalIndication provides NoIndication,
+        androidx.compose.material3.LocalRippleConfiguration provides null,
+        content = content,
+    )
 }

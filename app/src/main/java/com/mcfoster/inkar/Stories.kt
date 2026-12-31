@@ -319,7 +319,7 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
                         Btn("+ New Chapter", { dlg = SDlg.NewCh }, primary = true)
                         Btn("Edit project", { dlg = SDlg.EditStory }, small = true, icon = R.drawable.ic_pen)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Btn("Export project", {
+                            Btn("Export", {
                                 val body = repo.storyExportBody(s.id)
                                 if (body == null) toast(ctx, "No chapters to export yet") else export(s.title, s.title, body)
                             }, modifier = Modifier.weight(1f, fill = false), small = true, icon = R.drawable.ic_dl)

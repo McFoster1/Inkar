@@ -128,6 +128,8 @@ object Theme {
     var gradient by mutableStateOf(true)
     var font by mutableStateOf("Default")
     var dots by mutableStateOf(false)
+    var glass by mutableStateOf(true)
+    var anim by mutableStateOf(true)
     /** Room the floating bottom bar covers, in dp. */
     var navSpace by mutableStateOf(0)
     val pal: Pal get() = if (mode == "light" || (mode == "system" && !sysDark)) STREAK_LIGHT else PALS[0]
