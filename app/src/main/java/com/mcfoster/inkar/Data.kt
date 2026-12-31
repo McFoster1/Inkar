@@ -875,6 +875,13 @@ class Repo private constructor(context: Context) {
         commit()
     }
 
+    fun look(): String { track(); return root.optString("look", "dark") }
+    fun setLook(v: String) { root.put("look", v); commit() }
+    fun gradient(): Boolean { track(); return root.optBoolean("gradient", true) }
+    fun setGradient(v: Boolean) { root.put("gradient", v); commit() }
+    fun font(): String { track(); return root.optString("font", "Default") }
+    fun setFont(v: String) { root.put("font", v); commit() }
+
     private fun themeFor(p: String): String {
         if (p == "system") return "system"
         return if (PALS.firstOrNull { it.key == p }?.light == true) "light" else "dark"

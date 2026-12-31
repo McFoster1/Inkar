@@ -3,6 +3,8 @@ package com.mcfoster.inkar
 import android.graphics.Color as AColor
 import android.content.res.Configuration
 import android.os.Bundle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.ProvideTextStyle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.BackHandler
@@ -82,6 +84,9 @@ class MainActivity : ComponentActivity() {
         Theme.palette = repo.palette()
         Theme.amoled = repo.amoled()
         Theme.accent = repo.accent()
+        Theme.look = repo.look()
+        Theme.gradient = repo.gradient()
+        Theme.font = repo.font()
         Theme.sysDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         applyBars(Theme.isLight)
         setContent {
@@ -89,12 +94,18 @@ class MainActivity : ComponentActivity() {
             val savedPalette = repo.palette()
             val amoledOn = repo.amoled()
             val accentPick = repo.accent()
+            val lookPick = repo.look()
+            val gradientOn = repo.gradient()
+            val fontPick = repo.font()
             val sysDark = isSystemInDarkTheme()
             SideEffect {
                 Theme.mode = saved
                 Theme.palette = savedPalette
                 Theme.amoled = amoledOn
                 Theme.accent = accentPick
+                Theme.look = lookPick
+                Theme.gradient = gradientOn
+                Theme.font = fontPick
                 Theme.sysDark = sysDark
             }
             val light = Theme.isLight
@@ -109,7 +120,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = inkColorScheme()) {
                 Surface(modifier = Modifier.fillMaxSize(), color = InkBg) {
                     Box(Modifier.fillMaxSize()) {
-                        InkarApp(repo)
+                        ProvideTextStyle(TextStyle(fontFamily = appFamily())) { InkarApp(repo) }
                         AnimatedVisibility(visible = !splashDone, enter = EnterTransition.None, exit = fadeOut(tween(350))) {
                             SplashScreen()
                         }
@@ -211,7 +222,7 @@ private fun InkarApp(repo: Repo) {
     }
 
     Box(Modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().background(InkBg).statusBarsPadding().imePadding()) {
+        Column(Modifier.fillMaxSize().inkBackground().statusBarsPadding().imePadding()) {
             AnimatedVisibility(
                 visible = !viewing,
                 enter = fadeIn(tween(200)) + expandVertically(tween(200), expandFrom = Alignment.Top),
@@ -317,7 +328,7 @@ private fun InkarApp(repo: Repo) {
             ) {
                 BottomBar(tab) { selectTab(it) }
             }
-            val inset by animateColorAsState(InkBg, tween(200), label = "inset")
+            val inset by animateColorAsState(Color.Transparent, tween(200), label = "inset")
             Box(Modifier.fillMaxWidth().background(inset).navigationBarsPadding())
         }
 
@@ -347,7 +358,7 @@ private fun InkarApp(repo: Repo) {
 @Composable
 private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
     val bar = RoundedCornerShape(50)
-    Box(Modifier.fillMaxWidth().background(InkBg).padding(horizontal = 14.dp, vertical = 8.dp)) {
+    Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
         Row(Modifier.fillMaxWidth().clip(bar).background(InkCard).border(1.dp, InkBorder, bar).padding(4.dp)) {
             NAV_DEFS.forEachIndexed { i, d ->
                 val on = i == selected

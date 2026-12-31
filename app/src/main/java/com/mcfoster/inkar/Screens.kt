@@ -146,6 +146,12 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
             Txt("Appearance", 18f, InkText, FontWeight.Bold)
             HSelect("Theme", paletteLabel(repo.palette()), THEME_OPTS, { repo.setPalette(paletteKey(it)) })
             Spacer(Modifier.height(14.dp))
+            if (repo.palette() == "streak") {
+                HSelect("Mode", repo.look().replaceFirstChar { it.uppercase() }, listOf("System", "Light", "Dark"), { repo.setLook(it.lowercase()) })
+            }
+            HSelect("Background", if (repo.gradient()) "Gradient" else "Solid", listOf("Gradient", "Solid"), { repo.setGradient(it == "Gradient") })
+            HSelect("App font", repo.font(), APP_FONTS, { repo.setFont(it) })
+            Spacer(Modifier.height(10.dp))
             Txt("Accent colour", 16f, InkText, FontWeight.SemiBold)
             Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 (listOf(0) + ACCENTS).forEach { c ->

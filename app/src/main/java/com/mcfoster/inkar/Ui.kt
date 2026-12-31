@@ -6,6 +6,8 @@ import android.os.Looper
 import android.util.Base64
 import android.util.LruCache
 import android.widget.Toast
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -83,6 +85,8 @@ class Pal(
     val accent: Color,
 )
 
+val STREAK_LIGHT = Pal("streak", "Streak Red", true, Color(0xFFF7F3F2), Color(0xFFFFFFFF), Color(0xFFEEE7E6), Color(0xFF231716), Color(0xFFFF3B30))
+
 val PALS = listOf(
     Pal("streak", "Streak Red", false, Color(0xFF0F0F0F), Color(0xFF1B1B1B), Color(0xFF242426), Color(0xFFF2DEDC), Color(0xFFFF3B30)),
     Pal("obsidian", "Obsidian Blue", false, Color(0xFF0A0E17), Color(0xFF111723), Color(0xFF192131), Color(0xFFFFFFFF), Color(0xFF2563EB)),
@@ -117,7 +121,10 @@ object Theme {
     var amoled by mutableStateOf(false)
     /** ARGB accent chosen by the user; 0 keeps the theme's own accent. */
     var accent by mutableStateOf(0)
-    val pal: Pal get() = palFor(palette, sysDark)
+    var look by mutableStateOf("dark")
+    var gradient by mutableStateOf(true)
+    var font by mutableStateOf("Default")
+    val pal: Pal get() = if (palette == "streak" && (look == "light" || (look == "system" && !sysDark))) STREAK_LIGHT else palFor(palette, sysDark)
     val isLight: Boolean get() = pal.light
 }
 
@@ -136,6 +143,16 @@ val InkDim: Color get() = Theme.pal.ink.copy(alpha = if (Theme.isLight) 0.42f el
 val InkGlow: Color get() = InkBlue.copy(alpha = if (Theme.isLight) 0.08f else 0.18f)
 val InkGlow2: Color get() = InkBlue.copy(alpha = if (Theme.isLight) 0.30f else 0.45f)
 val InkPop: Color get() = if (Theme.isLight) Theme.pal.card.copy(alpha = 0.92f) else Theme.pal.el.copy(alpha = 0.90f)
+
+val APP_FONTS = listOf("Default", "Serif", "Monospace")
+fun appFamily(): FontFamily = when (Theme.font) {
+    "Serif" -> FontFamily.Serif
+    "Monospace" -> FontFamily.Monospace
+    else -> FontFamily.Default
+}
+
+fun Modifier.inkBackground(): Modifier =
+    if (Theme.gradient && !(Theme.amoled && !Theme.isLight)) background(Brush.verticalGradient(listOf(InkEl, InkBg))) else background(InkBg)
 
 fun inkColorScheme() = if (Theme.isLight) {
     lightColorScheme(primary = InkBlue, background = InkBg, surface = InkBg, onBackground = InkText, onSurface = InkText)
