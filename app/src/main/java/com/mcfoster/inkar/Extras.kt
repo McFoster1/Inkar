@@ -186,3 +186,19 @@ fun Synopsis(text: String) {
         if (long || open) Txt(if (open) "Tap to show less" else "Tap to read more...", 13f, InkBlue, FontWeight.SemiBold, modifier = Modifier.padding(top = 6.dp))
     }
 }
+
+/** Fades the bottom of the editor into the page, so no line is sliced in half. */
+fun Modifier.fadeBottom(): Modifier =
+    graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        val fade = 56.dp.toPx()
+        drawRect(
+            androidx.compose.ui.graphics.Brush.verticalGradient(
+                listOf(androidx.compose.ui.graphics.Color.Black, androidx.compose.ui.graphics.Color.Transparent),
+                size.height - fade, size.height,
+            ),
+            topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - fade),
+            size = androidx.compose.ui.geometry.Size(size.width, fade),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn,
+        )
+    }

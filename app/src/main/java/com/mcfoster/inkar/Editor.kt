@@ -998,8 +998,6 @@ private fun EditorBody(
                     v.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
                     v.hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
                     v.isVerticalScrollBarEnabled = true
-                    v.isVerticalFadingEdgeEnabled = true
-                    v.setFadingEdgeLength((32 * v.resources.displayMetrics.density).toInt())
                     v.overScrollMode = View.OVER_SCROLL_NEVER
                     ctl.attach(v)
                     v.post { ctl.recount() }
@@ -1009,7 +1007,7 @@ private fun EditorBody(
                 ctl.applyLook(v, font, size, gap, textColor, hintColor, accent)
                 ctl.setViewing(v, viewing)
             },
-            modifier = Modifier.fillMaxWidth().weight(1f),
+            modifier = Modifier.fillMaxWidth().weight(1f).fadeBottom(),
         )
 
         // footer: live word and character counts
