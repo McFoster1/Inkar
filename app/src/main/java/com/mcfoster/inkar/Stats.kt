@@ -77,6 +77,7 @@ fun StatsScreen(repo: Repo) {
         Spacer(Modifier.height(4.dp))
 
         LevelCard(lv)
+        Heatmap(repo, goal)
 
         val tiles: List<@Composable (Modifier) -> Unit> = listOf(
             { m -> StatTile("TOTAL WORDS", fmt(totalWords), "${stories.size} ${if (stories.size == 1) "story" else "stories"}", R.drawable.ic_doc, m) },

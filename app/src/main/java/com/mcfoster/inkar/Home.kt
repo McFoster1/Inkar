@@ -185,16 +185,9 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                     }
                     Spacer(Modifier.height(12.dp))
                     val pct = minOf(100, today * 100 / goal)
-                    Box(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(InkEl)) {
-                        Box(
-                            Modifier.fillMaxWidth(pct / 100f).height(8.dp).clip(CircleShape)
-                                .background(if (pct >= 100) InkOk else InkBlue),
-                        )
-                    }
-                    Spacer(Modifier.height(12.dp))
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                        Txt("$pct%", 15f, InkMuted)
-                        Btn("Change goal", { showGoal = true }, small = true)
+                        GoalRing(pct)
+Btn("Change goal", { showGoal = true }, small = true)
                     }
                 }
                 }

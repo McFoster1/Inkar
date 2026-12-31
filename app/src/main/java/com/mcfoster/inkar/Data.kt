@@ -326,6 +326,11 @@ class Repo private constructor(context: Context) {
         return maxOf(0, root.getJSONObject("activity").optInt(LocalDate.now().toString(), 0))
     }
 
+    fun wordsOn(date: LocalDate): Int {
+        track()
+        return maxOf(0, root.getJSONObject("activity").optInt(date.toString(), 0))
+    }
+
     fun weekWords(): Int {
         track()
         val act = root.getJSONObject("activity")

@@ -137,6 +137,9 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
     ) {
         Txt("Settings", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
 
+        var editProfile by rememberSaveable { mutableStateOf(false) }
+        ProfileHeader(repo.name(), editProfile) { editProfile = !editProfile }
+        if (editProfile) {
         HCard {
             Txt("Profile", 18f, InkText, FontWeight.Bold)
             HField(name, { name = it }, label = "Your name", maxLen = 60)
@@ -148,6 +151,7 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
                 goal = repo.goal().toString()
                 toast(ctx, "Saved")
             }, Modifier.fillMaxWidth(), primary = true)
+        }
         }
 
         HCard(Modifier.clickable { appearance = true }) {
