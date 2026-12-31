@@ -106,7 +106,7 @@ fun AppTopBar(repo: Repo, showNav: Boolean, selected: Int, onSelect: (Int) -> Un
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 SquareIconBtn(R.drawable.ic_search) { onSearch() }
-                Btn("◐ Theme", { repo.setPalette(nextPalette(repo.palette())) }, small = true)
+                Btn("◐ Theme", { repo.setTheme(when (repo.theme()) { "system" -> "light"; "light" -> "dark"; else -> "system" }) }, small = true)
             }
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(InkBorder))
@@ -136,7 +136,7 @@ fun HSeg(options: List<String>, selected: String, onSelect: (String) -> Unit, mo
                     .background(if (on) InkBlue else Color.Transparent)
                     .clickable { onSelect(o) }
                     .padding(horizontal = 14.dp, vertical = 7.dp),
-            ) { Txt(o, 13f, if (on) Color.White else InkMuted, lh = 1.3f) }
+            ) { Txt(o, 13f, if (on) InkOnAccent else InkMuted, lh = 1.3f) }
         }
     }
 }

@@ -1,5 +1,6 @@
 package com.mcfoster.inkar
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.size
 import android.net.Uri
@@ -122,6 +123,13 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
         }
     }
 
+    var appearance by rememberSaveable { mutableStateOf(false) }
+    if (appearance) {
+        BackHandler { appearance = false }
+        AppearancePage(repo) { appearance = false }
+        return
+    }
+
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
             .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
@@ -142,48 +150,9 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
             }, Modifier.fillMaxWidth(), primary = true)
         }
 
-        HCard {
-            Txt("Appearance", 18f, InkText, FontWeight.Bold)
-            HSelect("Theme", paletteLabel(repo.palette()), THEME_OPTS, { repo.setPalette(paletteKey(it)) })
-            Spacer(Modifier.height(14.dp))
-            if (repo.palette() == "streak") {
-                HSelect("Mode", repo.look().replaceFirstChar { it.uppercase() }, listOf("System", "Light", "Dark"), { repo.setLook(it.lowercase()) })
-            }
-            HSelect("Background", if (repo.gradient()) "Gradient" else "Solid", listOf("Gradient", "Solid"), { repo.setGradient(it == "Gradient") })
-            HSelect("App font", repo.font(), APP_FONTS, { repo.setFont(it) })
-            Spacer(Modifier.height(10.dp))
-            Txt("Accent colour", 16f, InkText, FontWeight.SemiBold)
-            Row(Modifier.padding(vertical = 10.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                (listOf(0) + ACCENTS).forEach { c ->
-                    Box(
-                        Modifier.size(32.dp).clip(CircleShape)
-                            .background(if (c == 0) Theme.pal.accent else Color(c))
-                            .border(if (repo.accent() == c) 3.dp else 0.dp, if (repo.accent() == c) InkText else Color.Transparent, CircleShape)
-                            .clickable { repo.setAccent(c) },
-                        contentAlignment = Alignment.Center,
-                    ) { if (c == 0) Txt("A", 13f, Color.White, FontWeight.Bold) }
-                }
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                VecIcon(R.drawable.ic_contrast, InkBlue, 24.dp)
-                Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
-                    Txt("AMOLED Black", 16f, InkText, FontWeight.SemiBold)
-                    Txt(if (Theme.isLight) "Available when the dark theme is on" else "Pure black for OLED screens", 13f, InkMuted)
-                }
-                Switch(
-                    checked = repo.amoled(),
-                    onCheckedChange = { repo.setAmoled(it) },
-                    enabled = !Theme.isLight,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.Black,
-                        checkedTrackColor = InkBlue,
-                        checkedBorderColor = InkBlue,
-                        uncheckedThumbColor = InkMuted,
-                        uncheckedTrackColor = InkEl,
-                        uncheckedBorderColor = InkBorder,
-                    ),
-                )
-            }
+        HCard(Modifier.clickable { appearance = true }) {
+            Txt("Appearance  ›", 18f, InkText, FontWeight.Bold)
+            Txt("Theme, accent and background", 13f, InkMuted)
         }
 
         HCard {

@@ -877,8 +877,9 @@ class Repo private constructor(context: Context) {
 
     fun look(): String { track(); return root.optString("look", "dark") }
     fun setLook(v: String) { root.put("look", v); commit() }
-    fun gradient(): Boolean { track(); return root.optBoolean("gradient", true) }
-    fun setGradient(v: Boolean) { root.put("gradient", v); commit() }
+    fun background(): String { track(); return root.optString("bg", if (root.optBoolean("amoled", false)) "OLED" else "Gradient") }
+    fun setBackground(v: String) { root.put("bg", v); root.put("amoled", v == "OLED"); commit() }
+    fun gradient(): Boolean = background() == "Gradient"
     fun font(): String { track(); return root.optString("font", "Default") }
     fun setFont(v: String) { root.put("font", v); commit() }
 

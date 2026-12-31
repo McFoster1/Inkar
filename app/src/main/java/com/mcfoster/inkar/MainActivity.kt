@@ -86,6 +86,7 @@ class MainActivity : ComponentActivity() {
         Theme.accent = repo.accent()
         Theme.look = repo.look()
         Theme.gradient = repo.gradient()
+        Theme.dots = repo.background() == "Dots"
         Theme.font = repo.font()
         Theme.sysDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         applyBars(Theme.isLight)
@@ -96,6 +97,7 @@ class MainActivity : ComponentActivity() {
             val accentPick = repo.accent()
             val lookPick = repo.look()
             val gradientOn = repo.gradient()
+            val dotsOn = repo.background() == "Dots"
             val fontPick = repo.font()
             val sysDark = isSystemInDarkTheme()
             SideEffect {
@@ -105,6 +107,7 @@ class MainActivity : ComponentActivity() {
                 Theme.accent = accentPick
                 Theme.look = lookPick
                 Theme.gradient = gradientOn
+                Theme.dots = dotsOn
                 Theme.font = fontPick
                 Theme.sysDark = sysDark
             }

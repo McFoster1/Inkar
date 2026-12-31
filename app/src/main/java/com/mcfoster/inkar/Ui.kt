@@ -6,6 +6,8 @@ import android.os.Looper
 import android.util.Base64
 import android.util.LruCache
 import android.widget.Toast
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.foundation.BorderStroke
@@ -124,7 +126,8 @@ object Theme {
     var look by mutableStateOf("dark")
     var gradient by mutableStateOf(true)
     var font by mutableStateOf("Default")
-    val pal: Pal get() = if (palette == "streak" && (look == "light" || (look == "system" && !sysDark))) STREAK_LIGHT else palFor(palette, sysDark)
+    var dots by mutableStateOf(false)
+    val pal: Pal get() = if (mode == "light" || (mode == "system" && !sysDark)) STREAK_LIGHT else PALS[0]
     val isLight: Boolean get() = pal.light
 }
 
@@ -140,6 +143,7 @@ val InkBorder: Color get() = Theme.pal.ink.copy(alpha = if (Theme.isLight) 0.09f
 val InkText: Color get() = Theme.pal.ink.copy(alpha = 0.95f)
 val InkMuted: Color get() = Theme.pal.ink.copy(alpha = 0.65f)
 val InkDim: Color get() = Theme.pal.ink.copy(alpha = if (Theme.isLight) 0.42f else 0.38f)
+val InkOnAccent: Color get() = if (InkBlue.luminance() > 0.6f) Color.Black else Color.White
 val InkGlow: Color get() = InkBlue.copy(alpha = if (Theme.isLight) 0.08f else 0.18f)
 val InkGlow2: Color get() = InkBlue.copy(alpha = if (Theme.isLight) 0.30f else 0.45f)
 val InkPop: Color get() = if (Theme.isLight) Theme.pal.card.copy(alpha = 0.92f) else Theme.pal.el.copy(alpha = 0.90f)
@@ -152,7 +156,19 @@ fun appFamily(): FontFamily = when (Theme.font) {
 }
 
 fun Modifier.inkBackground(): Modifier =
-    if (Theme.gradient && !(Theme.amoled && !Theme.isLight)) background(Brush.verticalGradient(listOf(InkEl, InkBg))) else background(InkBg)
+    when {
+        Theme.gradient -> background(Brush.verticalGradient(listOf(InkEl, InkBg)))
+        Theme.dots -> background(InkBg).drawBehind {
+            val step = 18.dp.toPx()
+            var y = step / 2
+            while (y < size.height) {
+                var x = step / 2
+                while (x < size.width) { drawCircle(InkBorder, 1.5.dp.toPx(), Offset(x, y)); x += step }
+                y += step
+            }
+        }
+        else -> background(InkBg)
+    }
 
 fun inkColorScheme() = if (Theme.isLight) {
     lightColorScheme(primary = InkBlue, background = InkBg, surface = InkBg, onBackground = InkText, onSurface = InkText)

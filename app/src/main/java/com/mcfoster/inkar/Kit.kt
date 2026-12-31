@@ -97,7 +97,8 @@ fun Btn(
         else -> InkBorder
     }
     val fg = when {
-        danger || primary -> Color.White
+        danger -> Color.White
+        primary -> InkOnAccent
         bad -> InkBad
         else -> InkText
     }
