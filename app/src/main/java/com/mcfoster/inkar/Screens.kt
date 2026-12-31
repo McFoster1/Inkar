@@ -127,7 +127,7 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
             .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Txt("Settings", 26f, InkText, FontWeight.SemiBold, spacing = -0.26f)
+        Txt("Settings", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
 
         HCard {
             Txt("Profile", 18f, InkText, FontWeight.Bold)

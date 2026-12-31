@@ -56,7 +56,7 @@ fun SearchScreen(
             .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Txt("Search", 26f, InkText, FontWeight.SemiBold, spacing = -0.26f)
+        Txt("Search", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
         HField(query, onQuery, modifier = Modifier.focusRequester(focus), placeholder = "Search chapters, notes and projects", maxLen = 200)
 
         val q = applied.trim()

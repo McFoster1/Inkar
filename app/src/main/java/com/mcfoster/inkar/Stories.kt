@@ -83,7 +83,7 @@ fun StoriesPage(
         LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp)) {
             item {
                 Column {
-                    Txt("Projects", 26f, InkText, FontWeight.SemiBold, spacing = -0.26f)
+                    Txt("Projects", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
                     Txt("Projects are stored locally on this device. Export a backup in Settings.", 15f, InkMuted, modifier = Modifier.padding(top = 4.dp))
                     Spacer(Modifier.height(16.dp))
                     Btn("+ New Project", { dlg = ListDlg.New }, primary = true)
@@ -316,7 +316,7 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
                     CoverImage(s.cover, s.title, s.color, 140.dp, (140f * 4f / 3f).dp)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Txt(s.title, 26f, InkText, FontWeight.SemiBold, spacing = -0.26f)
+                    Txt(s.title, 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Txt(s.genre, 13f, InkMuted)
                         Pill(s.status)

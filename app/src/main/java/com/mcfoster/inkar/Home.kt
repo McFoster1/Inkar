@@ -88,7 +88,7 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                 }
             } else {
                 Column {
-                    Txt("$greet, $name.", 26f, InkText, FontWeight.SemiBold, spacing = -0.26f)
+                    Txt("$greet, $name.", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
                     Txt("Here's how your writing is going.", 15f, InkMuted)
                     Spacer(Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
