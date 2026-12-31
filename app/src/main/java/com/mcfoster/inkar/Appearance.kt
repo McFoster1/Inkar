@@ -22,6 +22,11 @@ private val SWATCHES = listOf(
 @Composable
 fun AppearancePage(repo: Repo, onBack: () -> Unit) {
     var sheet by remember { mutableStateOf("") }
+    var widgets by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (widgets) {
+        WidgetsPage { widgets = false }
+        return
+    }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp + NavSpace),
         verticalArrangement = Arrangement.spacedBy(14.dp),
@@ -45,6 +50,7 @@ fun AppearancePage(repo: Repo, onBack: () -> Unit) {
             SettingRow(R.drawable.ic_sunmoon, "Animations") {
                 HSeg(listOf("Off", "On"), if (repo.anim()) "On" else "Off", { repo.setAnim(it == "On") })
             }
+            SettingRow(R.drawable.ic_stats_outline, "Widgets", { widgets = true }) {}
             SettingRow(R.drawable.ic_type, "Font", { sheet = "font" }) { Txt(repo.font(), 15f, InkMuted) }
         }
     }

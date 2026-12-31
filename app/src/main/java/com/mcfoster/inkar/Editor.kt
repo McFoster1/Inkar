@@ -998,6 +998,8 @@ private fun EditorBody(
                     v.breakStrategy = Layout.BREAK_STRATEGY_SIMPLE
                     v.hyphenationFrequency = Layout.HYPHENATION_FREQUENCY_NONE
                     v.isVerticalScrollBarEnabled = true
+                    v.isVerticalFadingEdgeEnabled = true
+                    v.setFadingEdgeLength((32 * v.resources.displayMetrics.density).toInt())
                     v.overScrollMode = View.OVER_SCROLL_NEVER
                     ctl.attach(v)
                     v.post { ctl.recount() }
@@ -1028,7 +1030,7 @@ private fun EditorBody(
                     modifier = Modifier.clickable {
                         showFp = false
                         focus = !focus
-                    }.padding(horizontal = 4.dp, vertical = 6.dp),
+                    }.padding(horizontal = 4.dp, vertical = 2.dp),
                     lh = 1.3f,
                 )
             }

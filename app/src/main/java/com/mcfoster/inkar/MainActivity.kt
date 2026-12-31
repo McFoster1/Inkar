@@ -149,6 +149,7 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         EditorHooks.flush?.invoke()
         Repo.get(applicationContext).appPaused()
+        refreshWidgets(applicationContext)
         super.onPause()
     }
 

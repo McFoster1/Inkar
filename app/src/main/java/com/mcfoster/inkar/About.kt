@@ -84,6 +84,7 @@ fun AboutScreen(repo: Repo, onBack: () -> Unit) {
             Txt("Inkar", 28f, InkText, FontWeight.Bold, modifier = Modifier.padding(top = 14.dp))
             Txt("Version $version", 15f, InkMuted)
             Txt("A private writing workspace for authors", 15f, InkMuted, modifier = Modifier.padding(top = 6.dp), align = TextAlign.Center)
+            Txt("Based on Streak by InlitX", 12f, InkDim, modifier = Modifier.padding(top = 8.dp), align = TextAlign.Center)
         }
 
         // updates
