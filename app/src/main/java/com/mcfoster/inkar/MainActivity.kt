@@ -188,7 +188,7 @@ private fun InkarApp(repo: Repo) {
         viewing = false
         editing = null
         storyTab = "chapters"
-        openStory = sid
+        openStory = null
         tab = 1
     }
 
@@ -338,7 +338,7 @@ private fun InkarApp(repo: Repo) {
                         }
                     }
                     3 -> StatsScreen(repo)
-                    else -> if (aboutOpen) AboutScreen(repo) else MenuScreen(repo, onAbout = { aboutOpen = true }, onCleared = {
+                    else -> if (aboutOpen) AboutScreen(repo, onBack = { aboutOpen = false }) else MenuScreen(repo, onAbout = { aboutOpen = true }, onCleared = {
                         openStory = null
                         editing = null
                         searchQuery = ""
@@ -389,15 +389,15 @@ private fun BottomBar(selected: Int, compact: Boolean, onSelect: (Int) -> Unit) 
             .shadow(12.dp, bar).clip(bar).background(InkCard).border(1.dp, InkBorder, bar).padding(4.dp),
     ) {
         val item = maxWidth / NAV_DEFS.size
-        val x by animateDpAsState(item * selected, spring(dampingRatio = 0.75f, stiffness = 400f), label = "pill")
+        val pos by androidx.compose.animation.core.animateFloatAsState(selected.toFloat(), spring(dampingRatio = 0.75f, stiffness = 400f), label = "pill")
         Box(Modifier.matchParentSize()) {
-            Box(Modifier.offset(x = x).width(item).fillMaxHeight().clip(bar).background(InkBlue.copy(alpha = 0.18f)))
+            Box(Modifier.offset(x = item * pos).width(item).fillMaxHeight().clip(bar).background(InkBlue.copy(alpha = 0.18f)))
         }
         Row(Modifier.fillMaxWidth()) {
             NAV_DEFS.forEachIndexed { i, d ->
                 val color = if (i == selected) InkBlue else InkDim
                 Column(
-                    Modifier.weight(1f).clip(bar)
+                    Modifier.weight(1f)
                         .clickable(remember { MutableInteractionSource() }, indication = null) { onSelect(i) }
                         .padding(vertical = if (compact) 11.dp else 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,

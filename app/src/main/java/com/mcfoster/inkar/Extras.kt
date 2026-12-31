@@ -118,3 +118,18 @@ fun androidx.compose.ui.graphics.drawscope.DrawScope.wavyArc(color: androidx.com
     }
     drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round))
 }
+
+/** Full-width segmented pill with equal segments. */
+@Composable
+fun SegmentBar(options: List<String>, selected: String, onSelect: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(18.dp)).background(InkEl).padding(4.dp)) {
+        options.forEach { o ->
+            val on = o == selected
+            Box(
+                Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(if (on) InkBlue else InkEl)
+                    .clickable { onSelect(o) }.padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center,
+            ) { Txt(o, 13f, if (on) InkOnAccent else InkMuted, FontWeight.Bold, maxLines = 1) }
+        }
+    }
+}

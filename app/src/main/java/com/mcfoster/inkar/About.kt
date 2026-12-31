@@ -55,7 +55,8 @@ fun AboutRow(onClick: () -> Unit) {
 }
 
 @Composable
-fun AboutScreen(repo: Repo) {
+fun AboutScreen(repo: Repo, onBack: () -> Unit) {
+    androidx.activity.compose.BackHandler(onBack = onBack)
     val ctx = LocalContext.current
     val uri = LocalUriHandler.current
     val version = remember { currentVersion(ctx) }
@@ -68,6 +69,10 @@ fun AboutScreen(repo: Repo) {
             .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp + NavSpace),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.clip(CircleShape).clickable(onClick = onBack).padding(8.dp)) { VecIcon(R.drawable.ic_back, InkText, 24.dp) }
+            Txt("About", 30f, InkText, FontWeight.ExtraBold, modifier = Modifier.padding(start = 16.dp))
+        }
         // header
         val shape = RoundedCornerShape(16.dp)
         Column(
@@ -153,7 +158,7 @@ fun AboutScreen(repo: Repo) {
     }
 
     // links, pinned to the bottom
-    Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
+    Row(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(bottom = 8.dp + NavSpace), horizontalArrangement = Arrangement.SpaceEvenly) {
         LinkButton("Website", { uri.openUri(REPO_URL) }) {
             Image(painterResource(R.drawable.nib), null, Modifier.size(11.dp, 20.dp), contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(InkText))
         }

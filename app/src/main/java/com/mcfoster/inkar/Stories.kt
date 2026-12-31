@@ -157,7 +157,7 @@ private fun deleteStoryMessage(s: StoryV): String {
 
 @Composable
 private fun StoryCard(s: StoryV, onOpen: () -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
-    Panel(padding = 16.dp) {
+    Panel(onClick = onOpen, padding = 16.dp) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             CoverImage(s.cover, s.title, s.color, 96.dp, 128.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -169,18 +169,11 @@ private fun StoryCard(s: StoryV, onOpen: () -> Unit, onEdit: () -> Unit, onDelet
                 if (s.description.isBlank()) Txt("No description", 14f, InkDim)
                 else Txt(s.description, 14f, InkMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Txt(metaLine("${fmt(s.words)} words", "${s.chapters.size} ${chapterWord(s.chapters.size)}", ago(s.updatedAt)), 13f, InkMuted)
-                Spacer(Modifier.height(2.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Btn(if (s.chapters.isNotEmpty()) "Continue" else "Open Project", onOpen, small = true)
-                    IconSq(R.drawable.ic_pen, onEdit)
-                    IconSq(R.drawable.ic_trash, onDelete, bad = true)
-                }
             }
+            Box(Modifier.align(Alignment.CenterVertically)) { IconSq(R.drawable.ic_trash, onDelete, bad = true) }
         }
     }
 }
-
-// ======================= Story form (new / edit) =======================
 
 @Composable
 fun StoryFormDialog(repo: Repo, existing: StoryV?, onDismiss: () -> Unit, onSaved: (String) -> Unit) {
@@ -322,14 +315,16 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
                         Pill(s.status)
                     }
                     if (s.description.isNotBlank()) Txt(s.description, 15f, InkMuted)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Btn("+ New Chapter", { dlg = SDlg.NewCh }, primary = true)
                         Btn("Edit project", { dlg = SDlg.EditStory }, small = true, icon = R.drawable.ic_pen)
-                        Btn("Export project", {
-                            val body = repo.storyExportBody(s.id)
-                            if (body == null) toast(ctx, "No chapters to export yet") else export(s.title, s.title, body)
-                        }, small = true, icon = R.drawable.ic_dl)
-                        Btn("Delete", { dlg = SDlg.DelStory }, small = true, bad = true, icon = R.drawable.ic_trash)
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Btn("Export project", {
+                                val body = repo.storyExportBody(s.id)
+                                if (body == null) toast(ctx, "No chapters to export yet") else export(s.title, s.title, body)
+                            }, modifier = Modifier.weight(1f, fill = false), small = true, icon = R.drawable.ic_dl)
+                            Btn("Delete", { dlg = SDlg.DelStory }, small = true, bad = true, icon = R.drawable.ic_trash)
+                        }
                     }
                 }
             }

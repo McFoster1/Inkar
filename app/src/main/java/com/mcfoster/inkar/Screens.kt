@@ -142,7 +142,7 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
                 Txt(page, 30f, InkText, FontWeight.ExtraBold, modifier = Modifier.padding(start = 16.dp))
             }
         }
-        if ((page.isEmpty() && editProfile) || page == "Preferences") {
+        if (page.isEmpty() && editProfile) {
             HCard {
                 HField(name, { name = it }, label = "Your name", maxLen = 60)
                 HField(goal, { goal = it.filter { ch -> ch.isDigit() }.take(6) }, label = "Daily word goal", keyboardType = KeyboardType.Number)
@@ -159,7 +159,6 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
             "" -> {
                 HCard {
                     SettingRow(R.drawable.ic_palette, "Appearance", { page = "Appearance" }) {}
-                    SettingRow(R.drawable.ic_sliders, "Preferences", { page = "Preferences" }) {}
                     SettingRow(R.drawable.ic_database, "Data", { page = "Data" }) {}
                     SettingRow(R.drawable.ic_heart, "Support", { page = "Support" }) {}
                 }
@@ -173,12 +172,11 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
                     SettingRow(R.drawable.ic_alert, "Erase all data", { confirmClear = true }) {}
                 }
                 HCard {
-                    HSelect(
-                        "Backup reminder",
-                        BK_OPTS.firstOrNull { it.first == bkEvery }?.second ?: "Every 2 weeks",
-                        BK_OPTS.map { it.second },
-                        { label -> repo.setBkEvery(BK_OPTS.first { it.second == label }.first) },
-                    )
+                    Txt("Backup reminder", 16f, InkText, FontWeight.SemiBold, modifier = Modifier.padding(bottom = 10.dp))
+                    val labels = listOf("Off", "Weekly", "2 weeks", "Monthly")
+                    SegmentBar(labels, labels.getOrElse(BK_OPTS.indexOfFirst { it.first == bkEvery }) { "2 weeks" }) {
+                        repo.setBkEvery(BK_OPTS[labels.indexOf(it)].first)
+                    }
                 }
             }
             "Support" -> HCard {
