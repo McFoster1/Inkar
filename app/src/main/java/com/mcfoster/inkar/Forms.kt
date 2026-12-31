@@ -1,5 +1,9 @@
 package com.mcfoster.inkar
 
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.foundation.layout.imePadding
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.horizontalScroll
@@ -75,7 +79,7 @@ fun AppTopBar(repo: Repo, showNav: Boolean, selected: Int, onSelect: (Int) -> Un
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Brand(18)
+            if (showNav) Brand(18)
             if (showNav) {
                 Spacer(Modifier.width(20.dp))
                 Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -105,24 +109,31 @@ fun AppTopBar(repo: Repo, showNav: Boolean, selected: Int, onSelect: (Int) -> Un
                 Spacer(Modifier.weight(1f))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                SquareIconBtn(R.drawable.ic_search) { onSearch() }
-                Btn("◐ Theme", { repo.setTheme(when (repo.theme()) { "system" -> "light"; "light" -> "dark"; else -> "system" }) }, small = true)
+                RoundBtn(R.drawable.ic_search) { onSearch() }
+                RoundBtn(R.drawable.ic_sunmoon) { repo.setTheme(when (repo.theme()) { "system" -> "light"; "light" -> "dark"; else -> "system" }) }
             }
         }
-        Box(Modifier.fillMaxWidth().height(1.dp).background(InkBorder))
     }
+}
+
+@Composable
+private fun RoundBtn(icon: Int, onClick: () -> Unit) {
+    Box(
+        Modifier.size(46.dp).clip(CircleShape).background(InkEl).border(1.dp, InkBorder, CircleShape).clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) { VecIcon(icon, InkText, 22.dp) }
 }
 
 @Composable
 fun Fab(onClick: () -> Unit, modifier: Modifier = Modifier) {
     Box(
-        modifier.size(52.dp)
-            .shadow(10.dp, CircleShape, ambientColor = InkBlue, spotColor = InkBlue)
-            .clip(CircleShape)
+        modifier.size(58.dp)
+            .shadow(14.dp, RoundedCornerShape(18.dp), ambientColor = InkBlue, spotColor = InkBlue)
+            .clip(RoundedCornerShape(18.dp))
             .background(InkBlue)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
-    ) { VecIcon(R.drawable.ic_plus, Color.White, 24.dp) }
+    ) { VecIcon(R.drawable.ic_plus, InkOnAccent, 26.dp) }
 }
 
 /** Segmented control. accent = blue active segment (chart), otherwise card-coloured (filters). */
@@ -212,16 +223,17 @@ fun HSelect(label: String, value: String, options: List<String>, onSelect: (Stri
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HDialog(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
-    val maxH = (LocalConfiguration.current.screenHeightDp * 0.9f).dp
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = InkCard,
+    ) {
         Column(
-            Modifier.padding(horizontal = 16.dp).widthIn(max = 460.dp).fillMaxWidth().heightIn(max = maxH)
-                .clip(RoundedCornerShape(14.dp)).background(InkCard)
-                .border(1.dp, InkBorder, RoundedCornerShape(14.dp))
-                .verticalScroll(rememberScrollState())
-                .padding(22.dp),
+            Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState())
+                .padding(start = 22.dp, end = 22.dp, bottom = 24.dp),
             content = content,
         )
     }

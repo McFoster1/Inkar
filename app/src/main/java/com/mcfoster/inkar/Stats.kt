@@ -177,14 +177,19 @@ private fun StatBar(fraction: Float) {
 
 @Composable
 private fun StatTile(label: String, value: String, sub: String, @DrawableRes icon: Int, modifier: Modifier) {
-    HCard(modifier) {
-        Box(
-            Modifier.size(38.dp).clip(RoundedCornerShape(50)).background(InkBlue.copy(alpha = 0.16f)),
-            contentAlignment = Alignment.Center,
-        ) { VecIcon(icon, InkBlue, 20.dp) }
-        Txt(value, 26f, InkText, FontWeight.ExtraBold, modifier = Modifier.padding(top = 12.dp), maxLines = 1)
-        Txt(label.lowercase().replaceFirstChar { it.uppercase() }, 13f, InkMuted)
-        Txt(sub, 12f, InkDim)
+    HCard(modifier, glow = Glow.TopRight) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.weight(1f)) {
+                Txt(label, 11f, InkDim, FontWeight.SemiBold, spacing = 0.88f, modifier = Modifier.padding(top = 10.dp, bottom = 6.dp))
+                Txt(value, 26f, InkText, FontWeight.Bold, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+                Txt(sub, 12f, InkDim)
+            }
+            val shape = RoundedCornerShape(10.dp)
+            Box(
+                Modifier.size(38.dp).shadow(8.dp, shape, ambientColor = InkGlow2, spotColor = InkGlow2).clip(shape).background(InkBlue),
+                contentAlignment = Alignment.Center,
+            ) { VecIcon(icon, InkOnAccent, 20.dp) }
+        }
     }
 }
 

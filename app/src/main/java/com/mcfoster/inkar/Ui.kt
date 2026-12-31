@@ -1,5 +1,6 @@
 package com.mcfoster.inkar
 
+import androidx.compose.ui.text.font.Font
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
@@ -152,7 +153,11 @@ val APP_FONTS = listOf("Default", "Serif", "Monospace")
 fun appFamily(): FontFamily = when (Theme.font) {
     "Serif" -> FontFamily.Serif
     "Monospace" -> FontFamily.Monospace
-    else -> FontFamily.Default
+    else -> FontFamily(
+        Font(R.font.gsr_regular, FontWeight.Normal), Font(R.font.gsr_medium, FontWeight.Medium),
+        Font(R.font.gsr_semibold, FontWeight.SemiBold), Font(R.font.gsr_bold, FontWeight.Bold),
+        Font(R.font.gsr_extrabold, FontWeight.ExtraBold),
+    )
 }
 
 fun Modifier.inkBackground(): Modifier =
