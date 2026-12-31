@@ -80,7 +80,7 @@ fun StoriesPage(
     }
 
     Box(Modifier.fillMaxSize()) {
-        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp)) {
+        LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp + NavSpace)) {
             item {
                 Column {
                     Txt("Projects", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
@@ -118,7 +118,7 @@ fun StoriesPage(
                 }
             }
         }
-        Fab({ dlg = ListDlg.New }, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 12.dp))
+        Fab({ dlg = ListDlg.New }, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 12.dp + NavSpace))
     }
 
     when (val d = dlg) {
@@ -304,7 +304,7 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
     Box(Modifier.fillMaxSize()) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp + NavSpace),
         ) {
             Row(Modifier.clickable(onClick = onBack).padding(bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 VecIcon(R.drawable.ic_back, InkMuted, 16.dp)
@@ -504,7 +504,7 @@ fun StoryPage(repo: Repo, id: String, tab: String, onTab: (String) -> Unit, onWr
                 }
             }
         }
-        Fab({ dlg = SDlg.NewCh }, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 12.dp))
+        Fab({ dlg = SDlg.NewCh }, Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 12.dp + NavSpace))
     }
 
     val coverData = s.cover

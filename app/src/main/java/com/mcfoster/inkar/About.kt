@@ -65,7 +65,7 @@ fun AboutScreen(repo: Repo) {
     Box(Modifier.fillMaxSize()) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 96.dp + NavSpace),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         // header

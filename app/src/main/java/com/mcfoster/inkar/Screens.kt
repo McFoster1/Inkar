@@ -132,7 +132,7 @@ fun MenuScreen(repo: Repo, onCleared: () -> Unit, onAbout: () -> Unit) {
 
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp + NavSpace),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Txt("Settings", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)

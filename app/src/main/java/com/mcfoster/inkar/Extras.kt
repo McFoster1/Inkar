@@ -99,3 +99,5 @@ fun Modifier.pageEnter(key: Any?): Modifier {
         translationY = (1f - progress.value) * 16.dp.toPx()
     }
 }
+
+val NavSpace: androidx.compose.ui.unit.Dp get() = Theme.navSpace.dp

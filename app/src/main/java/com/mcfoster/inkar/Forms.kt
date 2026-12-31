@@ -117,7 +117,7 @@ fun AppTopBar(repo: Repo, showNav: Boolean, selected: Int, onSelect: (Int) -> Un
 }
 
 @Composable
-private fun RoundBtn(icon: Int, onClick: () -> Unit) {
+fun RoundBtn(icon: Int, onClick: () -> Unit) {
     Box(
         Modifier.size(46.dp).clip(CircleShape).background(InkEl).border(1.dp, InkBorder, CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,

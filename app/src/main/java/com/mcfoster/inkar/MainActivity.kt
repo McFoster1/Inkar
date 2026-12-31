@@ -1,5 +1,13 @@
 package com.mcfoster.inkar
 
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateDpAsState
 import android.graphics.Color as AColor
 import android.content.res.Configuration
 import android.os.Bundle
@@ -231,7 +239,7 @@ private fun InkarApp(repo: Repo) {
                 enter = fadeIn(tween(200)) + expandVertically(tween(200), expandFrom = Alignment.Top),
                 exit = fadeOut(tween(200)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Top),
             ) {
-                AppTopBar(
+                if (wide) AppTopBar(
                     repo,
                     showNav = wide && editing == null,
                     selected = tab,
@@ -239,7 +247,20 @@ private fun InkarApp(repo: Repo) {
                     onSearch = { if (editing == null || !viewing) searching = true },
                 )
             }
-            Box(Modifier.weight(1f).fillMaxWidth().pageEnter(if (searching) -1 else tab)) {
+            val showBottom = !wide && !imeOpen && !viewing && editing == null
+            SideEffect { Theme.navSpace = if (showBottom) 84 else 0 }
+            var compact by remember { mutableStateOf(false) }
+            LaunchedEffect(tab, searching) { compact = false }
+            val shrink = remember {
+                object : NestedScrollConnection {
+                    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+                        if (available.y < -4f) compact = true else if (available.y > 4f) compact = false
+                        return Offset.Zero
+                    }
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(shrink)) {
+                Box(Modifier.fillMaxSize().pageEnter(if (searching) -1 else tab)) {
                 if (searching) {
                     SearchScreen(
                         repo,
@@ -264,6 +285,7 @@ private fun InkarApp(repo: Repo) {
                 } else when (tab) {
                     0 -> HomeScreen(
                         repo,
+                        onSearch = { searching = true },
                         onContinue = { s -> continueStory(s) },
                         onNewStory = {
                             openStory = null
@@ -322,14 +344,13 @@ private fun InkarApp(repo: Repo) {
                         tab = 0
                     })
                 }
-            }
-            val showBottom = !wide && !imeOpen && !viewing && editing == null
-            AnimatedVisibility(
-                visible = showBottom,
-                enter = fadeIn(tween(200)) + expandVertically(tween(200), expandFrom = Alignment.Bottom),
-                exit = fadeOut(tween(200)) + shrinkVertically(tween(200), shrinkTowards = Alignment.Bottom),
-            ) {
-                BottomBar(tab) { selectTab(it) }
+                }
+                androidx.compose.animation.AnimatedVisibility(
+                    visible = showBottom,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                    enter = fadeIn(tween(200)),
+                    exit = fadeOut(tween(200)),
+                ) { BottomBar(tab, compact) { selectTab(it) } }
             }
             val inset by animateColorAsState(Color.Transparent, tween(200), label = "inset")
             Box(Modifier.fillMaxWidth().background(inset).navigationBarsPadding())
@@ -359,32 +380,31 @@ private fun InkarApp(repo: Repo) {
 }
 
 @Composable
-private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
+private fun BottomBar(selected: Int, compact: Boolean, onSelect: (Int) -> Unit) {
     val bar = RoundedCornerShape(50)
-    Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
-        Row(Modifier.fillMaxWidth().clip(bar).background(InkCard).border(1.dp, InkBorder, bar).padding(4.dp)) {
+    val side by animateDpAsState(if (compact) 48.dp else 14.dp, tween(220), label = "side")
+    BoxWithConstraints(
+        Modifier.padding(start = side, end = side, bottom = 8.dp).fillMaxWidth()
+            .shadow(12.dp, bar).clip(bar).background(InkCard).border(1.dp, InkBorder, bar).padding(4.dp),
+    ) {
+        val item = maxWidth / NAV_DEFS.size
+        val x by animateDpAsState(item * selected, spring(dampingRatio = 0.75f, stiffness = 400f), label = "pill")
+        Box(Modifier.matchParentSize()) {
+            Box(Modifier.offset(x = x).width(item).fillMaxHeight().clip(bar).background(InkBlue.copy(alpha = 0.18f)))
+        }
+        Row(Modifier.fillMaxWidth()) {
             NAV_DEFS.forEachIndexed { i, d ->
-                val on = i == selected
-                val color = if (on) InkBlue else InkDim
-                val src = remember { MutableInteractionSource() }
-                val pressed by src.collectIsPressedAsState()
+                val color = if (i == selected) InkBlue else InkDim
                 Column(
-                    Modifier.weight(1f)
-                        .heightIn(min = 54.dp)
-                        .graphicsLayer {
-                            alpha = if (pressed) 0.55f else 1f
-                            scaleX = if (pressed) 0.94f else 1f
-                            scaleY = if (pressed) 0.94f else 1f
-                        }
-                        .clip(bar)
-                        .background(if (on) InkBlue.copy(alpha = 0.18f) else Color.Transparent)
-                        .clickable(interactionSource = src, indication = null) { onSelect(i) }
-                        .padding(top = 8.dp, bottom = 6.dp),
+                    Modifier.weight(1f).clip(bar)
+                        .clickable(remember { MutableInteractionSource() }, indication = null) { onSelect(i) }
+                        .padding(vertical = if (compact) 11.dp else 7.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    VecIcon(if (on) d.solid else d.outline, color, 24.dp)
-                    Txt(d.short, 11f, color, if (on) FontWeight.SemiBold else FontWeight.Normal, lh = 1.3f)
+                    VecIcon(d.outline, color, 24.dp)
+                    androidx.compose.animation.AnimatedVisibility(visible = !compact) {
+                        Txt(d.short, 11f, color, FontWeight.SemiBold, lh = 1.3f, maxLines = 1)
+                    }
                 }
             }
         }

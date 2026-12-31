@@ -39,7 +39,7 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalTime
 
 @Composable
-fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit) {
+fun HomeScreen(repo: Repo, onSearch: () -> Unit, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit) {
     val ctx = LocalContext.current
     val exportBackup = rememberBackupExporter(repo)
     val name = repo.name()
@@ -70,7 +70,7 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
             Modifier.weight(1f)
                 .verticalScroll(rememberScrollState())
                 .pointerInput(Unit) { detectTapGestures { sel = null } }
-                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 24.dp + NavSpace),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             if (stories.isEmpty()) {
@@ -88,7 +88,10 @@ fun HomeScreen(repo: Repo, onContinue: (StoryV) -> Unit, onNewStory: () -> Unit)
                 }
             } else {
                 Column {
-                    Txt("$greet, $name.", 32f, InkText, FontWeight.ExtraBold, spacing = -0.3f)
+                    Row(verticalAlignment = Alignment.Top) {
+                        Txt("$greet, $name.", 32f, InkText, FontWeight.ExtraBold, Modifier.weight(1f).padding(end = 12.dp), spacing = -0.3f)
+                        RoundBtn(R.drawable.ic_search, onSearch)
+                    }
                     Txt("Here's how your writing is going.", 15f, InkMuted)
                     Spacer(Modifier.height(16.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
