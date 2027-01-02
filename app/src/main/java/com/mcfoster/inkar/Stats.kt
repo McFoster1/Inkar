@@ -1,5 +1,7 @@
 package com.mcfoster.inkar
 
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.Brush
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -127,30 +129,36 @@ private fun CardGrid(cols: Int, items: List<@Composable (Modifier) -> Unit>) {
 private fun LevelCard(lv: LevelInfo) {
     HCard(glow = Glow.TopLeft) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-            Box(Modifier.size(84.dp)) {
-                Canvas(Modifier.fillMaxSize()) {
-                    val stroke = 6.dp.toPx()
-                    val r = 38.dp.toPx()
-                    val c = Offset(size.width / 2f, size.height / 2f)
-                    drawCircle(InkEl, radius = r, center = c, style = Stroke(stroke))
-                    if (lv.progress > 0f) {
-                        drawArc(
-                            color = InkBlue,
-                            startAngle = -90f,
-                            sweepAngle = 360f * lv.progress.coerceIn(0f, 1f),
-                            useCenter = false,
-                            topLeft = Offset(c.x - r, c.y - r),
-                            size = Size(2f * r, 2f * r),
-                            style = Stroke(stroke, cap = StrokeCap.Round),
-                        )
+            Box(Modifier.size(96.dp)) {
+                val accent = InkBlue
+                val track = InkEl
+                val light = lerp(accent, Color.White, 0.45f)
+                Box(Modifier.size(92.dp), contentAlignment = Alignment.Center) {
+                    Canvas(Modifier.fillMaxSize()) {
+                        val stroke = 8.dp.toPx()
+                        val r = size.minDimension / 2f - stroke
+                        drawCircle(Brush.radialGradient(listOf(accent.copy(alpha = 0.30f), accent.copy(alpha = 0.06f)), center, r), r - stroke, center)
+                        drawCircle(track, r, center, style = Stroke(stroke))
+                        val sweep = 360f * lv.progress.coerceIn(0f, 1f)
+                        if (sweep > 0f) {
+                            val corner = Offset(center.x - r, center.y - r)
+                            val area = Size(2f * r, 2f * r)
+                            drawArc(accent.copy(alpha = 0.22f), -90f, sweep, false, corner, area, style = Stroke(stroke * 2f, cap = StrokeCap.Round))
+                            drawArc(Brush.verticalGradient(listOf(light, accent), corner.y, corner.y + area.height), -90f, sweep, false, corner, area, style = Stroke(stroke, cap = StrokeCap.Round))
+                            val end = Math.toRadians(sweep - 90.0)
+                            drawCircle(Color.White, stroke * 0.28f, Offset(center.x + r * kotlin.math.cos(end).toFloat(), center.y + r * kotlin.math.sin(end).toFloat()))
+                        }
                     }
+                    VecIcon(R.drawable.ic_pencil, InkBlue, 30.dp)
                 }
-                Box(Modifier.align(Alignment.Center)) { VecIcon(R.drawable.ic_pen, InkBlue, 30.dp) }
                 Box(
-                    Modifier.align(Alignment.BottomEnd).offset(2.dp, 2.dp).size(30.dp)
-                        .clip(CircleShape).background(InkBlue).border(3.dp, InkCard, CircleShape),
+                    Modifier.align(Alignment.BottomEnd).size(34.dp)
+                        .shadow(8.dp, CircleShape, ambientColor = accent, spotColor = accent)
+                        .clip(CircleShape).background(InkCard).padding(3.dp)
+                        .clip(CircleShape).background(Brush.verticalGradient(listOf(light, accent)))
+                        .border(1.dp, Color.White.copy(alpha = 0.35f), CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { Txt("${lv.index + 1}", 14f, Color.White, FontWeight.Bold, lh = 1f) }
+                ) { Txt("${lv.index + 1}", 14f, InkOnAccent, FontWeight.ExtraBold, lh = 1f) }
             }
             Column(Modifier.weight(1f)) {
                 Txt(lv.title, 24f, InkBlue, FontWeight.Bold, lh = 1.15f)

@@ -332,6 +332,29 @@ private class WriterLineSpan(var lineHeightPx: Int, var gapPx: Int) : LineHeight
 /** EditText that pastes as plain text and reports selection changes. */
 class WriterEditText(ctx: Context) : EditText(ctx) {
     var onSel: ((Int, Int) -> Unit)? = null
+
+    private val fadePaint = android.graphics.Paint().apply {
+        xfermode = android.graphics.PorterDuffXfermode(android.graphics.PorterDuff.Mode.DST_IN)
+    }
+
+    /** Fades the bottom edge only while there is more text below it. */
+    override fun onDraw(canvas: android.graphics.Canvas) {
+        val below = (layout?.height ?: 0) + totalPaddingTop + totalPaddingBottom - height - scrollY
+        val fade = minOf(56f * resources.displayMetrics.density, below.toFloat())
+        if (fade <= 0f) {
+            super.onDraw(canvas)
+            return
+        }
+        val bottom = (scrollY + height).toFloat()
+        val saved = canvas.saveLayer(0f, scrollY.toFloat(), width.toFloat(), bottom, null)
+        super.onDraw(canvas)
+        fadePaint.shader = android.graphics.LinearGradient(
+            0f, bottom - fade, 0f, bottom,
+            android.graphics.Color.BLACK, android.graphics.Color.TRANSPARENT, android.graphics.Shader.TileMode.CLAMP,
+        )
+        canvas.drawRect(0f, bottom - fade, width.toFloat(), bottom, fadePaint)
+        canvas.restoreToCount(saved)
+    }
     private val scroller = android.widget.OverScroller(ctx)
     private var tracker: android.view.VelocityTracker? = null
 
@@ -1007,8 +1030,9 @@ private fun EditorBody(
                 ctl.applyLook(v, font, size, gap, textColor, hintColor, accent)
                 ctl.setViewing(v, viewing)
             },
-            modifier = Modifier.fillMaxWidth().weight(1f).fadeBottom(),
+            modifier = Modifier.fillMaxWidth().weight(1f),
         )
+        Spacer(Modifier.height(20.dp))
 
         // footer: live word and character counts
         val counts = remember(ctl.dirty, viewing) {
